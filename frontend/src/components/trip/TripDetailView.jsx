@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { tripAPI } from "../../services/api";
+import { saveTrip as saveResearchTrip } from "../../lib/researchApi";
 import {
   FaMapMarkerAlt,
   FaClock,
@@ -21,7 +22,7 @@ import {
   FaPlus,
 } from "react-icons/fa";
 
-const TripDetailView = ({ itinerary, formValues, onClose }) => {
+const TripDetailView = ({ itinerary, formValues, plannerMode = "personalized", depkgMeta = null, onClose }) => {
   const [expandedDays, setExpandedDays] = useState([0]); // First day expanded by default
   const [imageErrors, setImageErrors] = useState({});
   const [isAddingTrip, setIsAddingTrip] = useState(false);
@@ -263,10 +264,12 @@ const TripDetailView = ({ itinerary, formValues, onClose }) => {
           )
         : [];
 
-      // Prepare trip data matching backend schema
+      // Prepare trip data matching backend schema (preserving immutable originalItinerary)
       const tripData = {
         title: `Trip to ${city}`,
         description: `${itinerary.duration}-day trip to ${destinationStr}`,
+        generationMode: plannerMode,
+        originalItinerary: JSON.parse(JSON.stringify(transformedDays)),
         destination: {
           city: city,
           country: country,
@@ -319,6 +322,33 @@ const TripDetailView = ({ itinerary, formValues, onClose }) => {
           safetyTips: itinerary.recommendations?.safetyTips || [],
         },
       };
+
+      // Sync generated trip into research-service so Evaluation Dashboard tracks both planners
+      try {
+        const userId = localStorage.getItem("voh_user_id") || "guest";
+        const rRes = await saveResearchTrip({
+          userId,
+          destination: destinationStr,
+          startDate: formValues.startDate,
+          endDate: formValues.endDate,
+          travelers: parseInt(formValues.travelers) || 1,
+          budget: formValues.budget,
+          currency: itinerary.totalEstimatedCost?.currency || "INR",
+          travelStyle,
+          interests,
+          itinerary: transformedDays,
+          summary: itinerary.recommendations?.summary,
+          generationMode: plannerMode,
+          ptkgContextSnapshot: depkgMeta || itinerary.depkgMeta || undefined,
+          verificationScore: depkgMeta?.verificationScoreValue ?? depkgMeta?.verificationScore,
+        });
+        if (rRes?.tripId) {
+          tripData.researchTripId = rRes.tripId;
+          tripData.tags = [...(tripData.tags || []), `research:${rRes.tripId}`];
+        }
+      } catch {
+        // Non-blocking: local / ai-planner save still succeeds
+      }
 
       console.log("Sending trip data:", tripData);
       const response = await tripAPI.createTrip(tripData);

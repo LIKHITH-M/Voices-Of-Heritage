@@ -81,6 +81,77 @@ const tripSchema = new mongoose.Schema(
       ],
     },
 
+    // Planning mode metadata ('general' | 'personalized'; legacy 'baseline'/'research' supported)
+    generationMode: {
+      type: String,
+      enum: ["general", "personalized", "baseline", "research"],
+      default: "general",
+    },
+
+    // Immutable snapshot of the original AI-generated itinerary days
+    originalItinerary: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+
+    // Separate snapshot saved explicitly when user clicks "Finalise Itinerary"
+    finalItinerary: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    isFinalized: {
+      type: Boolean,
+      default: false,
+    },
+    finalizedAt: {
+      type: Date,
+      default: null,
+    },
+
+    // Separate record of explicitly confirmed visits (QR scan is optional)
+    actualVisits: [
+      {
+        placeName: String,
+        siteId: String,
+        visitStatus: {
+          type: String,
+          enum: ["visited", "partially_visited", "skipped", "not_visited", "cancelled", "different_from_planned"],
+          default: "visited",
+        },
+        verificationSource: {
+          type: String,
+          enum: ["user_confirmed", "post_trip_review", "qr_scan", "unconfirmed"],
+          default: "user_confirmed",
+        },
+        origin: {
+          type: String,
+          enum: ["ai_planned", "user_added", "replaced", "unplanned"],
+          default: "ai_planned",
+        },
+        reason: String,
+        rating: Number,
+        visitedAt: { type: Date, default: Date.now },
+      },
+    ],
+
+    // History of user customisations (add, remove, replace, reorder, edit)
+    modificationHistory: [
+      {
+        action: {
+          type: String,
+          enum: ["add", "remove", "replace", "reorder", "edit"],
+        },
+        day: Number,
+        originalName: String,
+        newName: String,
+        reason: String,
+        timestamp: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+
     // AI-generated itinerary
     itinerary: {
       generatedBy: {

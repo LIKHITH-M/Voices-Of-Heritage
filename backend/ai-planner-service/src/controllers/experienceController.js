@@ -70,7 +70,7 @@ async function recordAutoExperience({
   destination = '',
   region = '',
   placeName = '',
-  visitStatus = 'visited',
+  visitStatus = 'planned', // Never assume visited unless explicitly confirmed or gate-scanned
   plannedData = {},
   actualData = {},
   bookingData = {},
@@ -186,7 +186,7 @@ async function syncAutoExperiencesForUser(userId, userEmail = null) {
         ? 'cancelled'
         : b.ticketStatus === 'scanned'
         ? 'visited'
-        : 'visited';
+        : 'planned';
     await recordAutoExperience({
       userId,
       eventKey: `booking:${b.bookingId}`,
@@ -247,7 +247,7 @@ async function syncAutoExperiencesForUser(userId, userEmail = null) {
       title: s.hotelName,
       destination: s.hotelCity || '',
       placeName: s.hotelName,
-      visitStatus: s.paymentStatus === 'cancelled' ? 'cancelled' : 'visited',
+      visitStatus: s.paymentStatus === 'cancelled' ? 'cancelled' : 'planned',
       plannedData: {
         destination: s.hotelCity,
         placeName: s.hotelName,
@@ -301,7 +301,7 @@ async function syncAutoExperiencesForUser(userId, userEmail = null) {
       experienceType: 'wellness',
       title: w.site || 'Wellness & Spiritual Experience',
       placeName: w.site || 'Wellness Sanctuary',
-      visitStatus: 'visited',
+      visitStatus: 'planned',
       bookingData: {
         bookingId: w.inquiryId,
         sourceModule: 'wellness',
@@ -542,6 +542,7 @@ exports.createExperience = async (req, res) => {
       region: body.region || body.foodDetails?.region || '',
       placeName: body.placeName || title,
       visitStatus: body.visitStatus || 'visited',
+      origin: body.origin || 'unknown',
       feedbackStatus: body.feedbackStatus || (hasSubjectiveInput ? 'completed' : 'pending'),
       sourceType: body.sourceType || 'user_submitted',
       plannedData: body.plannedData || {},

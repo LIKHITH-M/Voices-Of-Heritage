@@ -34,10 +34,21 @@ router.get('/:userId/:tripId', tripController.getTrip);
 
 /**
  * PUT /api/trips/:userId/:tripId
- * Update trip status or satisfaction rating.
- * Body: { status?, overallSatisfaction? }
+ * Update trip status, itinerary, modificationEvent, or satisfaction rating.
  */
 router.put('/:userId/:tripId', tripController.updateTrip);
+
+/**
+ * POST /api/trips/:userId/:tripId/finalize
+ * Explicitly save the current itinerary as the final user-approved itinerary.
+ */
+router.post('/:userId/:tripId/finalize', tripController.finalizeTrip);
+
+/**
+ * POST /api/trips/:userId/:tripId/visits
+ * Record user-confirmed visits, skips, or unplanned additions (QR scan optional).
+ */
+router.post('/:userId/:tripId/visits', tripController.recordActualVisits);
 
 /**
  * DELETE /api/trips/:userId/:tripId

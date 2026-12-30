@@ -49,7 +49,7 @@ export const ExplainabilityPanel: React.FC<Props> = ({
     });
   });
 
-  const isResearchMode = depkgMeta?.mode === 'research';
+  const isPersonalized = depkgMeta?.mode === 'personalized' || depkgMeta?.mode === 'research';
 
   return (
     <div className={`rounded-xl border border-amber-500/30 bg-neutral-900/90 shadow-lg overflow-hidden ${className}`}>
@@ -67,13 +67,13 @@ export const ExplainabilityPanel: React.FC<Props> = ({
                 Explainability & Knowledge Graph Rationale
               </span>
               <span className="text-[10px] px-1.5 py-0.2 rounded font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40">
-                {isResearchMode ? 'PTKG Active' : 'Baseline Mode'}
+                {isPersonalized ? 'Personalised Planning' : 'General Planning'}
               </span>
             </div>
             <p className="text-[11px] text-neutral-400 mt-0.5">
-              {isResearchMode
-                ? `Evidence-based justifications matching your personalized travel profile for ${destination}.`
-                : `Baseline generation rationale (rule & LLM few-shot reasoning).`}
+              {isPersonalized
+                ? `Evidence-based justifications matching your personal travel graph for ${destination}.`
+                : `General itinerary rationale based only on your current trip requirements.`}
             </p>
           </div>
         </div>

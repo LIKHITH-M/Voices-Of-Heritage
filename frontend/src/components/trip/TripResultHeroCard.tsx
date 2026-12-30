@@ -65,7 +65,7 @@ export const TripResultHeroCard: React.FC<Props> = ({
   const [imgSrc, setImgSrc] = useState(getHeroImage(destination));
   const [isExporting, setIsExporting] = useState(false);
 
-  const isResearchMode = depkgMeta?.mode === 'research';
+  const isResearchMode = depkgMeta?.mode === 'personalized' || depkgMeta?.mode === 'research';
 
   const handleDownloadPDF = () => {
     setIsExporting(true);

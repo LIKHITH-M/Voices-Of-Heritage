@@ -6,6 +6,8 @@ const {
   getTripById,
   updateTrip,
   deleteTrip,
+  finalizeTrip,
+  recordActualVisits,
   getPublicTrips,
   cloneTrip,
   getTripStats,
@@ -115,6 +117,16 @@ router.delete("/:id", deleteTrip);
 // @desc    Clone a trip (public or owned)
 // @access  Public
 router.post("/:id/clone", cloneTrip);
+
+// @route   POST /api/trips/:id/finalize
+// @desc    Save current itinerary as the final user-approved itinerary
+// @access  Public
+router.post("/:id/finalize", finalizeTrip);
+
+// @route   POST /api/trips/:id/visits
+// @desc    Record explicitly confirmed visits, skips, or unplanned additions
+// @access  Public
+router.post("/:id/visits", recordActualVisits);
 
 // @route   GET /api/trips/upcoming
 // @desc    Get upcoming trips

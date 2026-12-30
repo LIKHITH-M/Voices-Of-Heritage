@@ -45,7 +45,10 @@ const TripPlanner = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [showDetailView, setShowDetailView] = useState(false);
-  const [plannerMode, setPlannerMode] = useState(() => localStorage.getItem("voh_planner_mode") || "research");
+  const [plannerMode, setPlannerMode] = useState(() => {
+    const saved = (localStorage.getItem("voh_planner_mode") || "").toLowerCase();
+    return saved === "baseline" || saved === "general" ? "general" : "personalized";
+  });
 
   useEffect(() => {
     localStorage.setItem("voh_planner_mode", plannerMode);
@@ -121,7 +124,7 @@ const TripPlanner = () => {
       console.log("API Response:", response);
       console.log("Itinerary Data:", response.data);
       // The actual itinerary is in response.data.data
-      const itinerary = response.data.data;
+      const itinerary = { ...response.data.data, depkgMeta: response.data.depkg };
       console.log("Actual Itinerary:", itinerary);
       setGeneratedItinerary(itinerary);
       setCurrentStep(4);
@@ -266,6 +269,7 @@ const TripPlanner = () => {
       // Prepare trip data for saving as draft
       const tripData = {
         title: `Trip to ${values.destination}`,
+        generationMode: plannerMode,
         destination: {
           city: values.destination.split(",")[0].trim(),
           country:
@@ -365,16 +369,16 @@ const TripPlanner = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setPlannerMode((m) => (m === "research" ? "baseline" : "research"))}
+                onClick={() => setPlannerMode((m) => (m === "personalized" ? "general" : "personalized"))}
                 className="inline-flex items-center px-3 md:px-4 py-1.5 md:py-2 rounded-lg md:rounded-xl text-xs md:text-sm font-semibold cursor-pointer transition-all"
                 style={{
-                  background: plannerMode === "research" ? "rgba(74,222,128,0.15)" : "rgba(255,255,255,0.06)",
-                  border: plannerMode === "research" ? "1px solid rgba(74,222,128,0.4)" : "1px solid rgba(255,255,255,0.15)",
-                  color: plannerMode === "research" ? "#4ADE80" : "#9CA3AF",
+                  background: plannerMode === "personalized" ? "rgba(74,222,128,0.15)" : "rgba(255,255,255,0.06)",
+                  border: plannerMode === "personalized" ? "1px solid rgba(74,222,128,0.4)" : "1px solid rgba(255,255,255,0.15)",
+                  color: plannerMode === "personalized" ? "#4ADE80" : "#9CA3AF",
                 }}
               >
-                <span className="mr-1.5">{plannerMode === "research" ? "🔬" : "⚙️"}</span>
-                {plannerMode === "research" ? "Research Mode (PTKG Active)" : "Baseline Mode"}
+                <span className="mr-1.5">{plannerMode === "personalized" ? "🧠" : "📄"}</span>
+                {plannerMode === "personalized" ? "Personalised Planning" : "General Planning"}
               </button>
             </div>
           </div>
@@ -873,6 +877,8 @@ const TripPlanner = () => {
           <TripDetailView
             itinerary={generatedItinerary}
             formValues={values}
+            plannerMode={plannerMode}
+            depkgMeta={generatedItinerary?.depkgMeta}
             onClose={() => setShowDetailView(false)}
           />
         )}

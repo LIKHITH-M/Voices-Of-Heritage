@@ -57,6 +57,12 @@ const ExperienceSchema = new Schema(
       enum: ['auto_generated', 'user_submitted', 'hybrid'],
       default: 'user_submitted',
     },
+    // Tracks whether a destination originated from the AI plan, user customisation, or unplanned visit
+    origin: {
+      type: String,
+      enum: ['ai_planned', 'user_added', 'replaced', 'unplanned', 'unknown'],
+      default: 'unknown',
+    },
 
     // Section 6: Planned vs Actual Behaviour
     plannedData: {

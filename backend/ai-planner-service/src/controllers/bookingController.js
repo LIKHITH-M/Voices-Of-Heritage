@@ -290,7 +290,7 @@ exports.verifyPayment = async (req, res) => {
         destination: bObj.site || bObj.monumentName,
         region: bObj.state || '',
         placeName: bObj.monumentName || bObj.site,
-        visitStatus: 'visited',
+        visitStatus: 'planned', // Paid ticket is NOT a confirmed visit until scanned at gate
         plannedData: {
           destination: bObj.site || bObj.monumentName,
           placeName: bObj.monumentName,
@@ -502,6 +502,41 @@ exports.scanBooking = async (req, res) => {
     }
 
     const payload = toTicketPayload(booking);
+
+    // Gate QR scan IS reliable physical visit verification — promote booking experience to 'visited'
+    try {
+      const { recordAutoExperience } = require('./experienceController');
+      recordAutoExperience({
+        userId: payload.userId || 'guest',
+        eventKey: `booking:${payload.bookingId}`,
+        placeId: payload.monumentId,
+        experienceType: 'booking',
+        title: payload.monumentName || 'Monument Ticket',
+        destination: payload.site || payload.monumentName || '',
+        region: payload.state || '',
+        placeName: payload.monumentName || payload.site,
+        visitStatus: 'visited',
+        actualData: {
+          destination: payload.site || payload.monumentName,
+          placeName: payload.monumentName,
+          actualDate: updateData.scannedAt,
+          actualCostINR: payload.totalAmount,
+          groupSize: payload.numTickets || 1,
+        },
+        bookingData: {
+          bookingId: payload.bookingId,
+          sourceModule: 'asi_ticket',
+          bookingStatus: 'scanned',
+          visitDate: payload.visitDate,
+          ticketPriceINR: payload.totalAmount,
+        },
+        moduleMetadata: {
+          verificationSource: 'qr_scan',
+        },
+        visitedAt: updateData.scannedAt,
+      }).catch(() => {});
+    } catch {}
+
     return res.json({
       success: true,
       message: 'Ticket verified & scanned against database. Visitor may enter.',

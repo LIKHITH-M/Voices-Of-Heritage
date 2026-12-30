@@ -344,7 +344,7 @@ router.post('/inquiry', async (req, res) => {
           experienceType: 'wellness',
           title: payload.site,
           placeName: payload.site,
-          visitStatus: 'visited',
+          visitStatus: 'planned', // Inquiry is NOT a confirmed visit
           bookingData: {
             bookingId: saved.inquiryId,
             sourceModule: 'wellness',

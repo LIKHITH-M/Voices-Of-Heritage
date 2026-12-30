@@ -134,13 +134,36 @@ export async function getTrip(userId: string, tripId: string) {
   return res.data;
 }
 
-/** Update trip status */
+/** Update trip status or itinerary */
 export async function updateTrip(
   userId: string,
   tripId: string,
-  data: { status?: string; overallSatisfaction?: number }
+  data: { status?: string; overallSatisfaction?: number; itinerary?: any[]; modificationEvent?: any }
 ) {
   const res = await researchApi.put(`/trips/${userId}/${tripId}`, data);
+  return res.data;
+}
+
+/** Finalise the current itinerary as the final user-approved plan (does NOT mark visits) */
+export async function finalizeTrip(userId: string, tripId: string, itinerary?: any[]) {
+  const res = await researchApi.post(`/trips/${userId}/${tripId}/finalize`, itinerary ? { itinerary } : {});
+  return res.data;
+}
+
+export interface ActualVisitInput {
+  placeName: string;
+  siteId?: string;
+  visitStatus: 'visited' | 'partially_visited' | 'skipped' | 'not_visited' | 'cancelled' | 'different_from_planned';
+  verificationSource?: 'user_confirmed' | 'post_trip_review' | 'qr_scan' | 'unconfirmed';
+  origin?: 'ai_planned' | 'user_added' | 'replaced' | 'unplanned';
+  reason?: string;
+  rating?: number;
+  visitedAt?: string;
+}
+
+/** Save explicitly confirmed visits, skips, or unplanned additions (QR scan optional) */
+export async function recordActualVisits(userId: string, tripId: string, visits: ActualVisitInput[]) {
+  const res = await researchApi.post(`/trips/${userId}/${tripId}/visits`, { visits });
   return res.data;
 }
 

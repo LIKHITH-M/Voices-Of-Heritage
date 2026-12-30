@@ -93,6 +93,101 @@ const TripDetail = () => {
   const [nearbyPlaces, setNearbyPlaces] = useState([]);
   const [isSearchingNearby, setIsSearchingNearby] = useState(false);
   const [showSearchUI, setShowSearchUI] = useState(false);
+  const [isFinalizing, setIsFinalizing] = useState(false);
+
+  const getLinkedResearchId = (t) => {
+    if (t?.researchTripId) return t.researchTripId;
+    const tag = Array.isArray(t?.tags) ? t.tags.find((x) => typeof x === "string" && x.startsWith("research:")) : null;
+    return tag ? tag.slice("research:".length) : null;
+  };
+
+  const handleFinalizeTrip = async () => {
+    if (!trip) return;
+    try {
+      setIsFinalizing(true);
+      await tripAPI.finalizeTrip(id, { itinerary: trip.itinerary });
+      const researchId = getLinkedResearchId(trip);
+      const userId = localStorage.getItem("voh_user_id") || trip.userId || "guest";
+      if (researchId) {
+        const researchApiBase = import.meta.env.VITE_RESEARCH_SERVICE_URL || "http://localhost:5003/api";
+        fetch(`${researchApiBase}/trips/${encodeURIComponent(userId)}/${encodeURIComponent(researchId)}/finalize`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ itinerary: trip.itinerary?.days || [] }),
+        }).catch(() => {});
+      }
+      setTrip({ ...trip, isFinalized: true, finalItinerary: trip.itinerary?.days || [], finalizedAt: new Date().toISOString() });
+      toast.success("Itinerary finalised! Destinations are not marked visited until you confirm.");
+    } catch {
+      toast.error("Failed to finalise itinerary");
+    } finally {
+      setIsFinalizing(false);
+    }
+  };
+
+  const handleConfirmVisit = async (activity) => {
+    const placeName = activity?.activity || activity?.title || activity?.name || "";
+    if (!placeName) return;
+    const userId = localStorage.getItem("voh_user_id") || trip?.userId || "guest";
+    const norm = (s) => String(s || "").toLowerCase().trim();
+    const existingVisits = Array.isArray(trip?.actualVisits) ? trip.actualVisits : [];
+    const current = existingVisits.find((v) => norm(v.placeName) === norm(placeName));
+    const nextStatus = current?.visitStatus === "visited" ? "skipped" : "visited";
+    const visitRecord = {
+      placeName,
+      visitStatus: nextStatus,
+      verificationSource: "user_confirmed",
+      origin: activity?.origin || "ai_planned",
+    };
+
+    try {
+      const updatedVisits = current
+        ? existingVisits.map((v) => (norm(v.placeName) === norm(placeName) ? { ...v, ...visitRecord } : v))
+        : [...existingVisits, visitRecord];
+      setTrip({ ...trip, actualVisits: updatedVisits });
+      await tripAPI.recordActualVisits(id, [visitRecord], userId);
+      const researchId = getLinkedResearchId(trip);
+      if (researchId) {
+        const researchApiBase = import.meta.env.VITE_RESEARCH_SERVICE_URL || "http://localhost:5003/api";
+        fetch(`${researchApiBase}/trips/${encodeURIComponent(userId)}/${encodeURIComponent(researchId)}/visits`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ visits: [visitRecord] }),
+        }).catch(() => {});
+      }
+      toast.success(nextStatus === "visited" ? `Confirmed visit to ${placeName}` : `Marked ${placeName} as skipped`);
+    } catch {
+      toast.error("Could not save visit status");
+    }
+  };
+
+  const handleReorderActivity = async (dayIndex, activityIndex, direction) => {
+    const days = trip?.itinerary?.days;
+    if (!Array.isArray(days) || !days[dayIndex]) return;
+    const acts = [...days[dayIndex].activities];
+    const targetIdx = activityIndex + direction;
+    if (targetIdx < 0 || targetIdx >= acts.length) return;
+    const moved = acts[activityIndex];
+    acts[activityIndex] = acts[targetIdx];
+    acts[targetIdx] = moved;
+    const newDays = [...days];
+    newDays[dayIndex] = { ...newDays[dayIndex], activities: acts };
+    const newTrip = { ...trip, isFinalized: false, itinerary: { ...trip.itinerary, days: newDays } };
+    setTrip(newTrip);
+    try {
+      await tripAPI.updateTrip(id, {
+        itinerary: newTrip.itinerary,
+        modificationEvent: {
+          action: "reorder",
+          day: dayIndex + 1,
+          originalName: moved?.activity || moved?.name || "",
+          newName: `Position ${targetIdx + 1}`,
+        },
+      });
+    } catch {
+      setTrip(tripData);
+    }
+  };
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
@@ -274,11 +369,47 @@ const TripDetail = () => {
 
   const handleUpdateActivity = async (dayIndex, activityIndex, updatedActivity) => {
     const newTrip = { ...trip };
-    newTrip.itinerary.days[dayIndex].activities[activityIndex] = updatedActivity;
+    const previous = newTrip.itinerary.days[dayIndex].activities[activityIndex];
+    const previousName = previous?.activity || previous?.name || "";
+    const newName = updatedActivity?.activity || updatedActivity?.name || "";
+    const isReplaced = Boolean(previousName && newName && previousName !== newName);
+
+    newTrip.itinerary.days[dayIndex].activities[activityIndex] = {
+      ...updatedActivity,
+      origin: isReplaced ? "replaced" : (previous?.origin || "ai_planned"),
+    };
+
+    const modificationEvent = {
+      action: isReplaced ? "replace" : "edit",
+      day: dayIndex + 1,
+      originalName: previousName,
+      newName,
+    };
 
     try {
       setTrip(newTrip); // Optimistic update
-      await tripAPI.updateTrip(id, { itinerary: newTrip.itinerary });
+      await tripAPI.updateTrip(id, { itinerary: newTrip.itinerary, modificationEvent });
+
+      // Log modification event to research-service for behaviour-grounded evaluation
+      const researchApiBase = import.meta.env.VITE_RESEARCH_SERVICE_URL || "http://localhost:5003/api";
+      const userId = localStorage.getItem("voh_user_id") || trip?.userId || "guest";
+      fetch(`${researchApiBase}/experiences`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId,
+          tripId: id,
+          eventType: "itinerary_modification",
+          payload: {
+            action: isReplaced ? "replace_activity" : "edit_activity",
+            originalRecommendation: previousName,
+            selectedChoice: newName,
+            monumentName: newName,
+            destination: trip?.destination?.city || trip?.destination || "",
+          },
+        }),
+      }).catch(() => {});
+
       toast.success("Activity updated!");
       setEditingActivity(null);
       setNearbyPlaces([]);
@@ -538,7 +669,34 @@ const TripDetail = () => {
                     PDF
                   </Button>
                 </motion.div>
-                <div className="col-span-2 md:ml-auto flex gap-2 md:gap-3 order-3 md:order-none">
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="order-3 md:order-none"
+                >
+                  <Button
+                    onClick={handleFinalizeTrip}
+                    disabled={isFinalizing || trip.isFinalized}
+                    variant={trip.isFinalized ? "secondary" : "primary"}
+                    className="w-full md:w-auto rounded-lg md:rounded-xl font-semibold text-sm md:text-base py-1.5 px-3"
+                  >
+                    {trip.isFinalized ? "✓ Finalised" : isFinalizing ? "Finalising…" : "🔒 Finalise"}
+                  </Button>
+                </motion.div>
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="order-4 md:order-none"
+                >
+                  <Button
+                    onClick={() => navigate(`/reflection/${getLinkedResearchId(trip) || id}`)}
+                    variant="outline"
+                    className="w-full md:w-auto rounded-lg md:rounded-xl border-2 font-semibold text-sm md:text-base py-1.5 px-3"
+                  >
+                    📝 Post-Trip Review
+                  </Button>
+                </motion.div>
+                <div className="col-span-2 md:ml-auto flex gap-2 md:gap-3 order-5 md:order-none">
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.95 }}
@@ -978,12 +1136,54 @@ const TripDetail = () => {
                                           {activity.location?.name &&
                                             ` at ${activity.location.name}`}
                                         </span>
-                                        <button
-                                          onClick={() => setEditingActivity({ dayIndex: index, activityIndex: actIdx, ...activity })}
-                                          className="opacity-0 group-hover:opacity-100 p-1.5 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 text-purple-600 hover:text-purple-700 transition-all"
-                                        >
-                                          <FaEdit size={12} />
-                                        </button>
+                                        <div className="flex items-center gap-1">
+                                          <button
+                                            type="button"
+                                            title="Move earlier"
+                                            disabled={actIdx === 0}
+                                            onClick={() => handleReorderActivity(index, actIdx, -1)}
+                                            className="px-1.5 py-1 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700 text-[10px] text-gray-500 disabled:opacity-30"
+                                          >
+                                            ↑
+                                          </button>
+                                          <button
+                                            type="button"
+                                            title="Move later"
+                                            disabled={actIdx === day.activities.length - 1}
+                                            onClick={() => handleReorderActivity(index, actIdx, 1)}
+                                            className="px-1.5 py-1 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700 text-[10px] text-gray-500 disabled:opacity-30"
+                                          >
+                                            ↓
+                                          </button>
+                                          <button
+                                            type="button"
+                                            title="Confirm visit (no QR ticket required)"
+                                            onClick={() => handleConfirmVisit(activity)}
+                                            className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition-all ${
+                                              (trip.actualVisits || []).some(
+                                                (v) =>
+                                                  v.placeName?.toLowerCase() === (activity.activity || activity.title || activity.name || "").toLowerCase() &&
+                                                  v.visitStatus === "visited"
+                                              )
+                                                ? "bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-700 dark:text-emerald-300"
+                                                : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300"
+                                            }`}
+                                          >
+                                            {(trip.actualVisits || []).some(
+                                              (v) =>
+                                                v.placeName?.toLowerCase() === (activity.activity || activity.title || activity.name || "").toLowerCase() &&
+                                                v.visitStatus === "visited"
+                                            )
+                                              ? "✓ Visited"
+                                              : "Mark Visited"}
+                                          </button>
+                                          <button
+                                            onClick={() => setEditingActivity({ dayIndex: index, activityIndex: actIdx, ...activity })}
+                                            className="opacity-0 group-hover:opacity-100 p-1.5 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 text-purple-600 hover:text-purple-700 transition-all"
+                                          >
+                                            <FaEdit size={12} />
+                                          </button>
+                                        </div>
                                       </div>
                                       {activity.description && (
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">

@@ -36,6 +36,47 @@ const ActivitySchema = new mongoose.Schema({
   heritage_note: String,            // Heritage/historical context from LLM
   siteId: String,                   // Links to HeritageSite in MongoDB
   preferenceMatch: String,          // Evidence-based rationale shown in the planner
+  origin: {
+    type: String,
+    enum: ['ai_planned', 'user_added', 'replaced', 'unplanned'],
+    default: 'ai_planned',
+  },
+}, { _id: false });
+
+const ModificationHistorySchema = new mongoose.Schema({
+  action: {
+    type: String,
+    enum: ['add', 'remove', 'replace', 'reorder', 'edit'],
+    required: true,
+  },
+  day: Number,
+  originalName: String,
+  newName: String,
+  reason: String,
+  timestamp: { type: Date, default: Date.now },
+}, { _id: false });
+
+const ActualVisitSchema = new mongoose.Schema({
+  placeName: { type: String, required: true },
+  siteId: String,
+  visitStatus: {
+    type: String,
+    enum: ['visited', 'partially_visited', 'skipped', 'not_visited', 'cancelled', 'different_from_planned'],
+    default: 'visited',
+  },
+  verificationSource: {
+    type: String,
+    enum: ['user_confirmed', 'post_trip_review', 'qr_scan', 'unconfirmed'],
+    default: 'user_confirmed',
+  },
+  origin: {
+    type: String,
+    enum: ['ai_planned', 'user_added', 'replaced', 'unplanned'],
+    default: 'ai_planned',
+  },
+  reason: String,
+  rating: { type: Number, min: 1, max: 5 },
+  visitedAt: { type: Date, default: Date.now },
 }, { _id: false });
 
 const DayPlanSchema = new mongoose.Schema({
@@ -99,9 +140,14 @@ const TripSchema = new mongoose.Schema({
   includeHotels: Boolean,
   includeTransport: Boolean,
 
-  // ── Generated itinerary (from LLM — NOT from buildTrip() fallback) ────────
+  // ── Three Separate Records: Original → Final Approved → Actual Visits ─────
   originalItinerary: [DayPlanSchema],
   itinerary: [DayPlanSchema],
+  finalItinerary: { type: [DayPlanSchema], default: [] },
+  isFinalized: { type: Boolean, default: false },
+  finalizedAt: Date,
+  modificationHistory: { type: [ModificationHistorySchema], default: [] },
+  actualVisits: { type: [ActualVisitSchema], default: [] },
 
   // ── AI metadata ────────────────────────────────────────────────────────────
   summary: String,
@@ -111,11 +157,11 @@ const TripSchema = new mongoose.Schema({
   totalEstimatedCost: Number,
   costBreakdown: CostBreakdownSchema,
 
-  // ── Research metadata ──────────────────────────────────────────────────────
+  // ── Planning mode metadata (supports legacy 'baseline'/'research' values) ──
   generationMode: {
     type: String,
-    enum: ['baseline', 'research'],
-    default: 'baseline',
+    enum: ['general', 'personalized', 'baseline', 'research'],
+    default: 'general',
   },
   llmModel: String,                 // Which model generated this (groq/gemini/knowledge-graph)
   ptkgContextSnapshot: PTKGContextSnapshotSchema,

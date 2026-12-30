@@ -104,13 +104,31 @@ async function rebuildUserDEPKG(userId) {
       freeTextSnippet: exp.freeTextFeedback ? exp.freeTextFeedback.slice(0, 140) : '',
     };
 
-    // ── 1. FACT NODES (Objective actual behaviour) ──
+    const expOrigin = exp.origin || 'unknown';
+
+    // ── 1. FACT NODES (Objective actual behaviour, distinguishing origin) ──
     if (['visited', 'partially_visited', 'different_from_planned'].includes(exp.visitStatus)) {
       facts.push({
         type: 'fact',
         subject: userId,
         predicate: exp.visitStatus === 'visited' ? 'visited' : exp.visitStatus,
         object: place,
+        origin: expOrigin,
+        confirmedVisit: true,
+        tripId: exp.tripId,
+        destination: exp.destination || exp.region,
+        experienceType: exp.experienceType,
+        timestamp: ts,
+      });
+    } else if (exp.visitStatus === 'planned') {
+      // Planned destinations are tracked separately and NOT counted as visited facts or preferences
+      facts.push({
+        type: 'fact',
+        subject: userId,
+        predicate: 'planned',
+        object: place,
+        origin: expOrigin === 'unknown' ? 'ai_planned' : expOrigin,
+        confirmedVisit: false,
         tripId: exp.tripId,
         destination: exp.destination || exp.region,
         experienceType: exp.experienceType,
@@ -122,8 +140,27 @@ async function rebuildUserDEPKG(userId) {
         subject: userId,
         predicate: exp.visitStatus === 'cancelled' ? 'cancelled' : 'skipped',
         object: place,
+        origin: expOrigin,
+        confirmedVisit: false,
         tripId: exp.tripId,
         reason: exp.actualData?.skippedReason || '',
+        timestamp: ts,
+      });
+    }
+
+    // Confirmed visits to user-added or unplanned places are explicit interest signals
+    if (
+      ['user_added', 'unplanned', 'replaced'].includes(expOrigin) &&
+      ['visited', 'partially_visited'].includes(exp.visitStatus) &&
+      Number(exp.ratings?.overall || 3) >= 3
+    ) {
+      addSignal({
+        dimension: 'interest',
+        value: place,
+        polarity: 'positive',
+        evidenceType: 'explicit',
+        strength: expOrigin === 'user_added' ? 1.0 : 0.85,
+        episode: epRef,
         timestamp: ts,
       });
     }
@@ -135,6 +172,7 @@ async function rebuildUserDEPKG(userId) {
         experienceId: epRef.experienceId,
         tripId: exp.tripId,
         placeName: place,
+        origin: expOrigin,
         experienceType: exp.experienceType,
         rating: exp.ratings?.overall ?? null,
         sentiment: exp.sentiment || 'neutral',
@@ -300,15 +338,18 @@ async function rebuildUserDEPKG(userId) {
       });
     }
 
-    // Skipped / cancelled behavioral inference (low confidence unless repeated)
-    if (exp.visitStatus === 'not_visited' || exp.visitStatus === 'cancelled') {
+    // Skipped / cancelled behavioral inference — ignore external reasons (weather, closures, etc.)
+    const externalReason = /rain|weather|storm|closed|closure|holiday|emergency|sick|delay|transport|tired/i.test(
+      exp.actualData?.skippedReason || ''
+    );
+    if ((exp.visitStatus === 'not_visited' || exp.visitStatus === 'cancelled') && !externalReason) {
       if (exp.plannedData?.activityName) {
         addSignal({
           dimension: 'skipped_activity',
           value: exp.plannedData.activityName,
           polarity: 'negative',
           evidenceType: 'inferred',
-          strength: 0.6,
+          strength: 0.45,
           episode: epRef,
           timestamp: ts,
         });
@@ -454,6 +495,10 @@ async function rebuildUserDEPKG(userId) {
       .join('\n');
   }
 
+  const plannedFactsCount = facts.filter((f) => f.predicate === 'planned').length;
+  const visitedFactsCount = facts.filter((f) => ['visited', 'partially_visited', 'different_from_planned'].includes(f.predicate)).length;
+  const userAddedVisitedCount = facts.filter((f) => ['user_added', 'unplanned', 'replaced'].includes(f.origin) && f.confirmedVisit).length;
+
   const graphSnapshot = {
     userId,
     updatedAt: new Date().toISOString(),
@@ -462,6 +507,12 @@ async function rebuildUserDEPKG(userId) {
       experiences: experienceNodes,
       preferences: explicitPreferences,
       inferences,
+      originSummary: {
+        planned: plannedFactsCount,
+        visited: visitedFactsCount,
+        userAddedVisited: userAddedVisitedCount,
+        skipped: facts.filter((f) => f.predicate === 'skipped' || f.predicate === 'cancelled').length,
+      },
     },
     liked,
     avoided,

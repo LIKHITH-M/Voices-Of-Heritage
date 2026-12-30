@@ -107,16 +107,33 @@ async function buildPTKG(userId) {
   }
 
   // ── 3. Trip nodes + TOOK edges ────────────────────────────────────────────
-  const trips = await SavedTrip.find({ userId }).select('tripId destination totalDays status overallSatisfaction tripIndex createdAt').lean();
+  const trips = await SavedTrip.find({ userId }).select('tripId destination totalDays status generationMode originalItinerary itinerary overallSatisfaction tripIndex createdAt').lean();
+  const tripOriginLookup = new Map(); // tripId -> Map(normalizedName -> 'ai_planned' | 'user_added' | 'replaced')
+  const normName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
   for (const trip of trips) {
     const tripNId = nodeId.trip(trip.tripId);
+    const origSet = new Set();
+    for (const d of trip.originalItinerary || []) {
+      for (const a of d.activities || []) origSet.add(normName(a.name));
+    }
+    const finalMap = new Map();
+    for (const d of trip.itinerary || []) {
+      for (const a of d.activities || []) {
+        const k = normName(a.name);
+        if (!k) continue;
+        finalMap.set(k, origSet.has(k) ? 'ai_planned' : (a.origin || 'user_added'));
+      }
+    }
+    tripOriginLookup.set(trip.tripId, { origSet, finalMap });
+
     await upsertNode(userId, tripNId, 'trip', trip.destination,
       '✈️',
       {
         destination:          trip.destination,
         totalDays:            trip.totalDays,
         status:               trip.status,
+        generationMode:       trip.generationMode || 'general',
         overallSatisfaction:  trip.overallSatisfaction,
         tripIndex:            trip.tripIndex,
         date:                 trip.createdAt,
@@ -127,33 +144,46 @@ async function buildPTKG(userId) {
     // TOOK edge: Traveler → Trip
     await upsertEdge(userId, 'TOOK', travelerNId, tripNId,
       trip.overallSatisfaction ? trip.overallSatisfaction / 5 : 0.5,
-      { tripIndex: trip.tripIndex, overallSatisfaction: trip.overallSatisfaction }
+      { tripIndex: trip.tripIndex, overallSatisfaction: trip.overallSatisfaction, generationMode: trip.generationMode || 'general' }
     );
     edgesUpserted++;
   }
 
-  // ── 4. Site nodes from experiences ────────────────────────────────────────
+  // ── 4. Site nodes from confirmed visits / feedback (distinguishing origin) ──
   const feedbacks = await TravelExperience.find({
     userId, eventType: 'site_feedback',
   }).select('payload tripId').lean();
 
   for (const fb of feedbacks) {
-    const { siteId, siteName, satisfactionRating } = fb.payload || {};
+    const { siteId, siteName, satisfactionRating, visitStatus } = fb.payload || {};
     if (!siteId || !siteName) continue;
+
+    // Determine whether this site was ai_planned, user_added, or unplanned
+    let origin = 'unplanned';
+    if (fb.tripId && tripOriginLookup.has(fb.tripId)) {
+      const lookup = tripOriginLookup.get(fb.tripId);
+      const key = normName(siteName);
+      if (lookup.origSet.has(key)) origin = 'ai_planned';
+      else if (lookup.finalMap.has(key)) origin = lookup.finalMap.get(key);
+    }
+
+    const confirmedVisit = !['skipped', 'not_visited', 'cancelled', 'could_not_visit', 'planned'].includes(visitStatus);
 
     const siteNId = nodeId.site(siteId);
     await upsertNode(userId, siteNId, 'site', siteName, '🏛️', {
       siteId,
       userRating: satisfactionRating,
+      origin,
+      confirmedVisit,
     });
     nodesUpserted++;
 
-    // VISITED edge: Trip → Site (if tripId available)
-    if (fb.tripId) {
+    // VISITED edge: Trip → Site (only if tripId available & actually confirmed visited)
+    if (fb.tripId && confirmedVisit) {
       const tripNId = nodeId.trip(fb.tripId);
       await upsertEdge(userId, 'VISITED', tripNId, siteNId,
-        satisfactionRating ? satisfactionRating / 5 : 0.5,
-        { satisfaction: satisfactionRating }
+        satisfactionRating ? satisfactionRating / 5 : (origin === 'user_added' ? 0.75 : 0.5),
+        { satisfaction: satisfactionRating, origin, confirmedVisit: true }
       );
       edgesUpserted++;
     }

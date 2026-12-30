@@ -150,10 +150,18 @@ function generateKGItinerary(destination, duration, contextPack, options = {}) {
   });
 }
 
+function normalizePlannerMode(mode) {
+  const m = String(mode || '').trim().toLowerCase();
+  if (m === 'baseline' || m === 'general') return 'general';
+  if (m === 'research' || m === 'personalized' || m === 'personalised') return 'personalized';
+  return 'personalized';
+}
+
 const handleGenerateItinerary = async (req, res) => {
   try {
     const userId = req.body.userId || 'anonymous';
-    const mode = req.body.mode || 'research'; // 'baseline' (Mode A) vs 'research' (Mode B)
+    const mode = normalizePlannerMode(req.body.mode); // 'general' vs 'personalized'
+    const isPersonalized = mode === 'personalized';
     const { destination, duration, budget, travelStyle, interests, groupSize, startDate, endDate } = req.body;
 
     if (!destination || !duration) return res.status(400).json({ success: false, message: 'Destination and duration required' });
@@ -181,7 +189,7 @@ const handleGenerateItinerary = async (req, res) => {
     try {
       contextPack = await buildContextPack(userId, {
         destination, duration, interests, groupSize,
-        includePersonalization: mode === 'research',
+        includePersonalization: isPersonalized,
       });
     } catch (e) {
       console.warn('[AI] Context pack failed:', e.message);
@@ -192,8 +200,8 @@ const handleGenerateItinerary = async (req, res) => {
     let ptkgContext = null;
     let ragChunks = [];
 
-    if (mode === 'research') {
-      // ── Research Mode (Mode B): Query PTKG Context + RAG Heritage Knowledge ──
+    if (isPersonalized) {
+      // ── Personalised Planning: Query DEPKG/PTKG Context + RAG Heritage Knowledge ──
       try {
         const queryParams = new URLSearchParams({
           destination: destination || '',
@@ -237,8 +245,12 @@ const handleGenerateItinerary = async (req, res) => {
 
       prompt = buildPTKGEnhancedPrompt(req.body, contextPack, ptkgContext || {}, ragChunks);
     } else {
-      // ── Baseline Mode (Mode A): Original AI Planner Prompt ──
-      prompt = buildPersonalizedPrompt(req.body, contextPack);
+      // ── General Planning: Current requirements only (no historical preference graph) ──
+      prompt = buildPersonalizedPrompt(req.body, {
+        ...contextPack,
+        metadata: { ...(contextPack.metadata || {}), isColdStart: true, totalTripsInHistory: 0 },
+        travelerPreferences: { liked: [], avoided: [], driftWarnings: [] },
+      });
     }
 
     let itineraryData = null;
@@ -278,19 +290,33 @@ const handleGenerateItinerary = async (req, res) => {
       verificationResult = verifyItinerary(itineraryData, contextPack);
     }
 
+    const preTripLiked = isPersonalized
+      ? (ptkgContext?.likedPreferences || contextPack.travelerPreferences?.liked || []).map((p) => (typeof p === 'string' ? p : p.value)).filter(Boolean)
+      : [];
+    const preTripAvoided = isPersonalized
+      ? (ptkgContext?.avoidedPreferences || contextPack.travelerPreferences?.avoided || []).map((p) => (typeof p === 'string' ? p : p.value)).filter(Boolean)
+      : [];
+    const numericVerificationScore = verificationResult && Number.isFinite(Number(verificationResult.score))
+      ? Number(verificationResult.score)
+      : 5;
+
     res.json({
       success: true,
       data: itineraryData,
       mode,
       depkg: {
         mode,
-        personalized: !contextPack.metadata?.isColdStart || (ptkgContext && !ptkgContext.metadata?.isColdStart),
-        totalTripsInHistory: ptkgContext?.metadata?.totalTrips ?? (contextPack.metadata?.totalTripsInHistory || 0),
-        preferencesApplied: (ptkgContext?.likedPreferences || contextPack.travelerPreferences?.liked || []).length,
+        isColdStart: !isPersonalized || (contextPack.metadata?.isColdStart !== false && (!ptkgContext || ptkgContext.metadata?.isColdStart !== false)),
+        personalized: isPersonalized && (!contextPack.metadata?.isColdStart || (ptkgContext && !ptkgContext.metadata?.isColdStart)),
+        totalTripsInHistory: isPersonalized ? (ptkgContext?.metadata?.totalTrips ?? (contextPack.metadata?.totalTripsInHistory || 0)) : 0,
+        preferencesApplied: preTripLiked.length,
+        topLikedPreferences: preTripLiked.slice(0, 15),
+        topAvoidedPreferences: preTripAvoided.slice(0, 10),
         candidateSitesConsidered: (ptkgContext?.candidateSites || contextPack.candidateSites || []).length,
-        ragChunksUsed: ragChunks.length,
-        verificationScore: verificationResult ? `${verificationResult.score}/5` : '5/5',
-        source: fallbackUsed ? 'knowledge-graph' : (mode === 'research' ? 'ptkg-research-ai' : 'baseline-ai'),
+        ragChunksUsed: isPersonalized ? ragChunks.length : 0,
+        verificationScore: `${numericVerificationScore}/5`,
+        verificationScoreValue: numericVerificationScore,
+        source: fallbackUsed ? 'knowledge-graph' : (isPersonalized ? 'personalized-ai' : 'general-ai'),
         warnings: verificationResult?.warnings || [],
       },
     });

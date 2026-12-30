@@ -14,7 +14,7 @@ const ExperimentLogSchema = new Schema(
     userId: { type: String, required: true, index: true },
     tripId: String,
     destination: { type: String, required: true },
-    mode: { type: String, enum: ['baseline', 'research'], required: true, index: true },
+    mode: { type: String, enum: ['general', 'personalized', 'baseline', 'research'], required: true, index: true },
     durationDays: { type: Number, default: 3 },
     generationTimeMs: { type: Number, default: 0 },
     verificationScore: { type: Number, default: 5 },

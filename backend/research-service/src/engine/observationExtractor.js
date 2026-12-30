@@ -67,10 +67,22 @@ function extractFeedbackSignals(payload, signedScore) {
 function extractModificationSignals(payload) {
   const observations = [];
   const previous = payload.originalRecommendation || payload.monumentName;
-  const selected = payload.selectedChoice;
+  const selected = payload.selectedChoice || payload.newName;
   const reason = String(payload.reason || '').toLowerCase();
-  if (payload.action === 'edit_activity' && selected && selected !== previous) {
-    observations.push({ dimension: 'activity', value: selected, signedScore: 0.25 });
+  // User actively adding or replacing a stop is conservative positive evidence;
+  // removing or reordering alone is NOT treated as dislike without an explicit reason.
+  if (
+    (payload.action === 'edit_activity' ||
+      payload.action === 'replace_activity' ||
+      payload.action === 'add_activity') &&
+    selected &&
+    selected !== previous
+  ) {
+    observations.push({
+      dimension: 'activity',
+      value: selected,
+      signedScore: payload.action === 'add_activity' ? 0.35 : 0.25,
+    });
   }
   if (/crowd|overcrowd|too busy/.test(reason)) observations.push({ dimension: 'crowd_level', value: 'high', signedScore: -0.6 });
   if (/walk|walking|stairs|mobility/.test(reason)) observations.push({ dimension: 'activity', value: 'Walking', signedScore: -0.6 });
@@ -130,6 +142,12 @@ async function extractObservationsFromExperience(experienceId) {
 
   // ── Handle site_feedback ──────────────────────────────────────────────────
   if (eventType === 'site_feedback') {
+    // Only extract site preference observations from confirmed visits —
+    // never from planned, skipped, or cancelled stops.
+    if (['planned', 'skipped', 'not_visited', 'cancelled', 'could_not_visit'].includes(payload.visitStatus)) {
+      await TravelExperience.findByIdAndUpdate(experienceId, { processed: true, processedAt: new Date(), observationIds: [] });
+      return [];
+    }
     const rating = payload.satisfactionRating;
     if (!rating || rating < 1 || rating > 5) {
       console.warn(`[extractor] Invalid rating for experience ${experienceId}`);

@@ -277,6 +277,8 @@ export const tripAPI = {
 
   getPublicTrips: (params = {}) => api.get("/trips/public", { params }),
   cloneTrip: (id) => api.post(`/trips/${id}/clone`),
+  finalizeTrip: (id, payload = {}) => api.post(`/trips/${id}/finalize`, payload),
+  recordActualVisits: (id, visits, userId) => api.post(`/trips/${id}/visits`, { visits, userId }),
   getTripStats: () => api.get("/trips/stats"),
   getUpcomingTrips: (params = {}) => api.get("/trips/upcoming", { params }),
   getPastTrips: (params = {}) => api.get("/trips/past", { params }),

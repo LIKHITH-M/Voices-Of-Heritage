@@ -18,7 +18,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useAuth } from '@/context/AuthContext';
 import { lazy, Suspense } from 'react';
-import { ResearchModeToggle, PlannerMode } from '@/components/research/ResearchModeToggle';
+import { ResearchModeToggle, PlannerMode, normalizePlannerMode } from '@/components/research/ResearchModeToggle';
+import { finalizeTrip, recordActualVisits } from '@/lib/researchApi';
 import ExplainabilityPanel from '@/components/research/ExplainabilityPanel';
 import TripResultHeroCard from '@/components/trip/TripResultHeroCard';
 import InteractiveTripMap from '@/components/trip/InteractiveTripMap';
@@ -51,13 +52,18 @@ async function persistTripToBackend(tripPayload: any): Promise<string | null> {
   return null;
 }
 
-async function persistTripItinerary(userId: string, tripId: string, itinerary: any[]) {
+async function persistTripItinerary(
+  userId: string,
+  tripId: string,
+  itinerary: any[],
+  modificationEvent?: { action: 'add' | 'remove' | 'replace' | 'reorder' | 'edit'; day?: number; originalName?: string; newName?: string; reason?: string }
+) {
   if (!userId || !tripId || tripId.startsWith('trip_')) return;
   try {
     await fetch(`${RESEARCH_API}/trips/${encodeURIComponent(userId)}/${encodeURIComponent(tripId)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itinerary }),
+      body: JSON.stringify({ itinerary, ...(modificationEvent ? { modificationEvent } : {}) }),
     });
   } catch {
     console.warn('[VoH] Updated itinerary could not be synced to research service');
@@ -745,7 +751,7 @@ export default function TripPlannerPage() {
   const [showPack, setShowPack] = useState(false);
   const [heritageMode, setHeritageMode] = useState(true);
   const [plannerMode, setPlannerMode] = useState<PlannerMode>(() => {
-    return (localStorage.getItem('voh_planner_mode') as PlannerMode) || 'research';
+    return normalizePlannerMode(localStorage.getItem('voh_planner_mode'));
   });
   const handlePlannerModeChange = (m: PlannerMode) => {
     setPlannerMode(m);
@@ -757,6 +763,87 @@ export default function TripPlannerPage() {
   // Phase 4: Post-visit feedback modal state
   const [feedbackSite, setFeedbackSite] = useState<{ siteId: string; siteName: string } | null>(null);
   const [editingActivity, setEditingActivity] = useState<EditableActivity | null>(null);
+  const [isFinalized, setIsFinalized] = useState(false);
+  const [finalizing, setFinalizing] = useState(false);
+  const [confirmedVisits, setConfirmedVisits] = useState<Record<string, 'visited' | 'skipped'>>({});
+
+  const handleReorderActivity = useCallback((dayIndex: number, actIndex: number, direction: -1 | 1) => {
+    if (!trip) return;
+    const newDays = [...trip.days];
+    const targetDay = newDays[dayIndex];
+    if (!targetDay) return;
+    const newIdx = actIndex + direction;
+    if (newIdx < 0 || newIdx >= targetDay.activities.length) return;
+    const activities = [...targetDay.activities];
+    const moved = activities[actIndex];
+    activities[actIndex] = activities[newIdx];
+    activities[newIdx] = moved;
+    newDays[dayIndex] = { ...targetDay, activities };
+    const updatedTrip: SavedTrip = { ...trip, days: newDays };
+    setTrip(updatedTrip);
+    saveTrip(updatedTrip);
+    setIsFinalized(false);
+    const userId = authUser?.id || authUser?.email || 'voh-user';
+    persistTripItinerary(userId, updatedTrip.id, updatedTrip.days, {
+      action: 'reorder',
+      day: dayIndex + 1,
+      originalName: moved?.name,
+      newName: `Position ${newIdx + 1}`,
+    });
+    fetch(`${RESEARCH_API}/experiences`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId,
+        tripId: trip.id,
+        eventType: 'itinerary_modification',
+        payload: {
+          action: 'reorder_day',
+          monumentName: moved?.name,
+          destination: trip.destination,
+        },
+      }),
+    }).catch(() => {});
+  }, [trip, authUser]);
+
+  const handleFinalizeItinerary = useCallback(async () => {
+    if (!trip) return;
+    setFinalizing(true);
+    const userId = authUser?.id || authUser?.email || 'voh-user';
+    try {
+      saveTrip(trip);
+      if (trip.id && !trip.id.startsWith('trip_')) {
+        await finalizeTrip(userId, trip.id, trip.days);
+      }
+      setIsFinalized(true);
+      setIsSaved(true);
+    } catch {
+      console.warn('[VoH] Could not sync finalised itinerary to research service');
+      setIsFinalized(true);
+    } finally {
+      setFinalizing(false);
+    }
+  }, [trip, authUser]);
+
+  const handleConfirmVisit = useCallback(async (act: any, nextStatus: 'visited' | 'skipped') => {
+    if (!trip || !act?.name) return;
+    const key = act.name.toLowerCase();
+    setConfirmedVisits(prev => ({ ...prev, [key]: nextStatus }));
+    const userId = authUser?.id || authUser?.email || 'voh-user';
+    if (trip.id && !trip.id.startsWith('trip_')) {
+      try {
+        await recordActualVisits(userId, trip.id, [{
+          placeName: act.name,
+          siteId: act.siteId,
+          visitStatus: nextStatus,
+          verificationSource: 'user_confirmed',
+          origin: act.origin || 'ai_planned',
+        }]);
+      } catch {
+        console.warn('[VoH] Could not persist visit confirmation');
+      }
+    }
+  }, [trip, authUser]);
 
   const handleSaveActivity = useCallback((updated: EditableActivity, reason: string) => {
     if (!trip) return;
@@ -766,7 +853,11 @@ export default function TripPlannerPage() {
     const activities = [...targetDay.activities];
     const previousName = activities[updated.activityIndex]?.name || null;
 
-    if (updated.activityIndex >= activities.length) {
+    const isAdded = updated.activityIndex >= activities.length;
+    const isReplaced = !isAdded && Boolean(previousName) && previousName !== updated.name;
+    const modAction = isAdded ? 'add' : isReplaced ? 'replace' : 'edit';
+
+    if (isAdded) {
       activities.push({
         time: updated.time,
         name: updated.name,
@@ -778,7 +869,8 @@ export default function TripPlannerPage() {
         lat: updated.lat || trip.mapCenter[0],
         lng: updated.lng || trip.mapCenter[1],
         preferenceMatch: updated.preferenceMatch || undefined,
-      });
+        origin: 'user_added',
+      } as any);
     } else {
       activities[updated.activityIndex] = {
         ...activities[updated.activityIndex],
@@ -792,7 +884,8 @@ export default function TripPlannerPage() {
         lat: updated.lat,
         lng: updated.lng,
         preferenceMatch: updated.preferenceMatch || undefined,
-      };
+        origin: isReplaced ? 'replaced' : ((activities[updated.activityIndex] as any).origin || 'ai_planned'),
+      } as any;
     }
 
     const dayActCost = activities.reduce((s, a) => s + (typeof a.cost === 'number' ? a.cost : 0), 0);
@@ -817,11 +910,17 @@ export default function TripPlannerPage() {
     };
     setTrip(updatedTrip);
     saveTrip(updatedTrip);
-    persistTripItinerary(authUser?.id || authUser?.email || 'voh-user', updatedTrip.id, updatedTrip.days);
+    const userId = authUser?.id || authUser?.email || 'voh-user';
+    persistTripItinerary(userId, updatedTrip.id, updatedTrip.days, {
+      action: modAction,
+      day: updated.dayIndex + 1,
+      originalName: previousName || undefined,
+      newName: updated.name,
+      reason: reason || undefined,
+    });
     setEditingActivity(null);
 
-    // Research Integration: Log modification event to research PTKG continual learning loop
-    const userId = authUser?.id || authUser?.email || 'voh-user';
+    // Log modification event for behaviour-grounded evaluation & DEPKG
     fetch(`${RESEARCH_API}/experiences`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -830,7 +929,7 @@ export default function TripPlannerPage() {
         tripId: trip.id,
         eventType: 'itinerary_modification',
         payload: {
-          action: 'edit_activity',
+          action: isAdded ? 'add_activity' : isReplaced ? 'replace_activity' : 'edit_activity',
           originalRecommendation: previousName,
           selectedChoice: updated.name,
           reason: reason || undefined,
@@ -873,11 +972,16 @@ export default function TripPlannerPage() {
     };
     setTrip(updatedTrip);
     saveTrip(updatedTrip);
-    persistTripItinerary(authUser?.id || authUser?.email || 'voh-user', updatedTrip.id, updatedTrip.days);
+    const userId = authUser?.id || authUser?.email || 'voh-user';
+    persistTripItinerary(userId, updatedTrip.id, updatedTrip.days, {
+      action: 'remove',
+      day: dayIndex + 1,
+      originalName: deletedName,
+      reason: reason || undefined,
+    });
     setEditingActivity(null);
 
-    // Research Integration: Log deletion event to PTKG
-    const userId = authUser?.id || authUser?.email || 'voh-user';
+    // Log removal event (NOT automatically treated as negative preference without reason)
     fetch(`${RESEARCH_API}/experiences`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1463,8 +1567,8 @@ export default function TripPlannerPage() {
               {depkgMeta.personalized && (
                 <span style={{ fontSize:'.58rem', padding:'2px 7px', borderRadius:'12px', fontWeight:700, background:'rgba(180,119,59,0.12)', border:`1px solid rgba(180,119,59,0.3)`, color:C.amber, flexShrink:0 }}>DEPKG</span>
               )}
-              <span style={{ fontSize:'.56rem', padding:'2px 7px', borderRadius:'12px', fontWeight:700, background: plannerMode === 'research' ? 'rgba(217,119,6,0.18)' : 'rgba(120,120,120,0.18)', border: plannerMode === 'research' ? '1px solid rgba(217,119,6,0.45)' : '1px solid rgba(150,150,150,0.35)', color: plannerMode === 'research' ? '#fbbf24' : '#9ca3af', flexShrink:0 }}>
-                {plannerMode === 'research' ? '🔬 MODE B: PTKG' : '📄 MODE A: BASELINE'}
+              <span style={{ fontSize:'.56rem', padding:'2px 7px', borderRadius:'12px', fontWeight:700, background: plannerMode === 'personalized' ? 'rgba(217,119,6,0.18)' : 'rgba(120,120,120,0.18)', border: plannerMode === 'personalized' ? '1px solid rgba(217,119,6,0.45)' : '1px solid rgba(150,150,150,0.35)', color: plannerMode === 'personalized' ? '#fbbf24' : '#9ca3af', flexShrink:0 }}>
+                {plannerMode === 'personalized' ? '🧠 PERSONALISED' : '📄 GENERAL'}
               </span>
             </div>
           )}
@@ -1555,43 +1659,76 @@ export default function TripPlannerPage() {
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', flexShrink: 0 }}>
                         <div className="J-act-r">{a.cost === 0 ? 'Free' : `${cur}${a.cost}`}</div>
-                        <button
-                          type="button"
-                          title="Edit activity details, swap monuments, or adjust timing"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingActivity({
-                              dayIndex: i,
-                              activityIndex: j,
-                              time: a.time,
-                              name: a.name,
-                              type: a.type,
-                              duration: a.duration,
-                              cost: a.cost,
-                              note: a.note,
-                              emoji: a.emoji,
-                              lat: a.lat,
-                              lng: a.lng,
-                              preferenceMatch: (a as any).preferenceMatch,
-                            });
-                          }}
-                          style={{
-                            padding: '3px 8px',
-                            borderRadius: '5px',
-                            fontSize: '.62rem',
-                            fontWeight: 600,
-                            background: 'rgba(217,156,83,0.12)',
-                            border: '1px solid rgba(217,156,83,0.35)',
-                            color: C.gold,
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '3px',
-                            transition: 'all .15s ease',
-                          }}
-                        >
-                          ✏️ Edit
-                        </button>
+                        <div style={{ display: 'flex', gap: '3px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                          <button
+                            type="button"
+                            title="Move earlier"
+                            disabled={j === 0}
+                            onClick={(e) => { e.stopPropagation(); handleReorderActivity(i, j, -1); }}
+                            style={{ padding: '2px 5px', borderRadius: '4px', fontSize: '.6rem', background: 'rgba(255,255,255,0.06)', border: `1px solid ${C.border}`, color: C.muted, cursor: j === 0 ? 'not-allowed' : 'pointer', opacity: j === 0 ? 0.35 : 1 }}
+                          >↑</button>
+                          <button
+                            type="button"
+                            title="Move later"
+                            disabled={j === day.activities.length - 1}
+                            onClick={(e) => { e.stopPropagation(); handleReorderActivity(i, j, 1); }}
+                            style={{ padding: '2px 5px', borderRadius: '4px', fontSize: '.6rem', background: 'rgba(255,255,255,0.06)', border: `1px solid ${C.border}`, color: C.muted, cursor: j === day.activities.length - 1 ? 'not-allowed' : 'pointer', opacity: j === day.activities.length - 1 ? 0.35 : 1 }}
+                          >↓</button>
+                          <button
+                            type="button"
+                            title="Confirm you visited this destination (no QR ticket needed)"
+                            onClick={(e) => { e.stopPropagation(); handleConfirmVisit(a, confirmedVisits[a.name.toLowerCase()] === 'visited' ? 'skipped' : 'visited'); }}
+                            style={{
+                              padding: '3px 7px',
+                              borderRadius: '5px',
+                              fontSize: '.6rem',
+                              fontWeight: 600,
+                              background: confirmedVisits[a.name.toLowerCase()] === 'visited' ? 'rgba(34,197,94,0.2)' : 'rgba(255,255,255,0.06)',
+                              border: confirmedVisits[a.name.toLowerCase()] === 'visited' ? '1px solid rgba(34,197,94,0.5)' : `1px solid ${C.border}`,
+                              color: confirmedVisits[a.name.toLowerCase()] === 'visited' ? '#4ade80' : C.muted,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {confirmedVisits[a.name.toLowerCase()] === 'visited' ? '✓ Visited' : 'Mark Visited'}
+                          </button>
+                          <button
+                            type="button"
+                            title="Edit activity details, swap monuments, or adjust timing"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingActivity({
+                                dayIndex: i,
+                                activityIndex: j,
+                                time: a.time,
+                                name: a.name,
+                                type: a.type,
+                                duration: a.duration,
+                                cost: a.cost,
+                                note: a.note,
+                                emoji: a.emoji,
+                                lat: a.lat,
+                                lng: a.lng,
+                                preferenceMatch: (a as any).preferenceMatch,
+                              });
+                            }}
+                            style={{
+                              padding: '3px 8px',
+                              borderRadius: '5px',
+                              fontSize: '.62rem',
+                              fontWeight: 600,
+                              background: 'rgba(217,156,83,0.12)',
+                              border: '1px solid rgba(217,156,83,0.35)',
+                              color: C.gold,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '3px',
+                              transition: 'all .15s ease',
+                            }}
+                          >
+                            ✏️ Edit
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -1794,8 +1931,18 @@ export default function TripPlannerPage() {
               >
                 ⬇ PDF
               </button>
+              {isFinalized ? (
+                <span className="J-btn-ok" title="Saved as final approved itinerary">✓ Finalised</span>
+              ) : (
+                <button className="J-btn-g" onClick={handleFinalizeItinerary} disabled={finalizing}>
+                  {finalizing ? 'Finalising…' : '🔒 Finalise Itinerary'}
+                </button>
+              )}
+              {trip.id && !trip.id.startsWith('trip_') && (
+                <Link className="J-btn" to={`/reflection/${trip.id}`}>📝 Review Trip</Link>
+              )}
               {isSaved ? <span className="J-btn-ok">✓ Saved</span> : <button className="J-btn" onClick={handleSave}>💾 Save</button>}
-              <button className="J-btn" onClick={() => { setWStep(1); setTrip(null); setGenPct(0); }}>+ New</button>
+              <button className="J-btn" onClick={() => { setWStep(1); setTrip(null); setGenPct(0); setIsFinalized(false); setConfirmedVisits({}); }}>+ New</button>
             </>
           )}
           <ThemeToggle />

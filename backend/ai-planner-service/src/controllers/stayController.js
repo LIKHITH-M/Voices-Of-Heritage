@@ -284,7 +284,7 @@ exports.bookStay = async (req, res) => {
         title: bookingData.hotelName,
         destination: bookingData.hotelCity,
         placeName: bookingData.hotelName,
-        visitStatus: 'visited',
+        visitStatus: 'planned', // Reservation is NOT a confirmed stay/visit yet
         plannedData: {
           destination: bookingData.hotelCity,
           placeName: bookingData.hotelName,
