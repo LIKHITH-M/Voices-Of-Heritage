@@ -53,17 +53,17 @@ function buildPersonalizedPrompt(req, contextPack) {
   if (!isColdStart) {
     prefsSection = `
 TRAVELLER PREFERENCES (from ${contextPack.metadata.totalTripsInHistory} past trips):
-LIKES: ${liked.map(p=>`${p.dimension}:"${p.value}"(conf:${p.confidence})`).join(', ') || 'none yet'}
-AVOIDS: ${avoided.map(p=>`${p.dimension}:"${p.value}"(conf:${p.confidence})`).join(', ') || 'none'}
+LIKES: ${liked.map(p => `${p.dimension}:"${p.value}"(conf:${p.confidence})`).join(', ') || 'none yet'}
+AVOIDS: ${avoided.map(p => `${p.dimension}:"${p.value}"(conf:${p.confidence})`).join(', ') || 'none'}
 You MUST prioritize liked items and exclude avoided ones.
 `;
   }
 
-  const candStr = candidates.slice(0,12).map(s=>`• [${s.siteId}] ${s.name} | ${(s.archStyle||[]).join('/')} | ${s.siteCategory} | ₹${s.entryFeeINR||0} | ~${s.avgVisitDurationHours||2}h | ${(s.knownFor||[]).slice(0,2).join(', ')}`).join('\n');
+  const candStr = candidates.slice(0, 12).map(s => `• [${s.siteId}] ${s.name} | ${(s.archStyle || []).join('/')} | ${s.siteCategory} | ₹${s.entryFeeINR || 0} | ~${s.avgVisitDurationHours || 2}h | ${(s.knownFor || []).slice(0, 2).join(', ')}`).join('\n');
 
   return `You are an expert Indian heritage tourism planner. Create a detailed ${duration}-day heritage itinerary for "${destination}".
 
-TRIP DETAILS: Style:${travelStyle||'balanced'} | Budget:₹${budget?.min||5000}-${budget?.max||30000} | Group:${groupSize||1} | Interests:${(interests||[]).join(', ')||'heritage,photography'}
+TRIP DETAILS: Style:${travelStyle || 'balanced'} | Budget:₹${budget?.min || 5000}-${budget?.max || 30000} | Group:${groupSize || 1} | Interests:${(interests || []).join(', ') || 'heritage,photography'}
 
 ${prefsSection}
 
@@ -83,7 +83,7 @@ Return ONLY valid JSON (no markdown):
   "duration": ${duration},
   "totalEstimatedCost": {"amount":0,"currency":"INR"},
   "heritageTheme": "Brief heritage theme",
-  "personalizationSummary": "${isColdStart?'General heritage itinerary':'Personalized based on your past visits'}",
+  "personalizationSummary": "${isColdStart ? 'General heritage itinerary' : 'Personalized based on your past visits'}",
   "itinerary": [
     {
       "day": 1,
@@ -151,13 +151,12 @@ function generateKGItinerary(destination, duration, contextPack, options = {}) {
 }
 
 const handleGenerateItinerary = async (req, res) => {
-  const startTime = Date.now();
   try {
     const userId = req.body.userId || 'anonymous';
     const mode = req.body.mode || 'research'; // 'baseline' (Mode A) vs 'research' (Mode B)
     const { destination, duration, budget, travelStyle, interests, groupSize, startDate, endDate } = req.body;
 
-    if (!destination || !duration) return res.status(400).json({ success:false, message:'Destination and duration required' });
+    if (!destination || !duration) return res.status(400).json({ success: false, message: 'Destination and duration required' });
     if (parseDestinationScope(destination).length === 0) {
       return res.status(422).json({
         success: false,
@@ -184,9 +183,9 @@ const handleGenerateItinerary = async (req, res) => {
         destination, duration, interests, groupSize,
         includePersonalization: mode === 'research',
       });
-    } catch(e) {
+    } catch (e) {
       console.warn('[AI] Context pack failed:', e.message);
-      contextPack = { metadata:{isColdStart:true,totalTripsInHistory:0}, candidateSites:[], travelerPreferences:{liked:[],avoided:[],driftWarnings:[]} };
+      contextPack = { metadata: { isColdStart: true, totalTripsInHistory: 0 }, candidateSites: [], travelerPreferences: { liked: [], avoided: [], driftWarnings: [] } };
     }
 
     let prompt;
@@ -249,7 +248,7 @@ const handleGenerateItinerary = async (req, res) => {
     for (let attempt = 0; attempt <= config.VERIFIER_MAX_RETRIES; attempt++) {
       try {
         const raw = await callLLM(prompt);
-        const cleaned = raw.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+        const cleaned = raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
         const parsed = JSON.parse(cleaned);
 
         // Step 9: Automatic geographic, duplicate, and out-of-scope repair
@@ -263,7 +262,7 @@ const handleGenerateItinerary = async (req, res) => {
           verificationResult = verifyItinerary(itineraryData, contextPack);
           break;
         }
-      } catch(e) {
+      } catch (e) {
         // If LLM provider throws or is offline, immediately use KG generator (fast & verified)
         console.warn('[AI] LLM unavailable/failed, using Knowledge Graph synthesis:', e.message);
         itineraryData = generateKGItinerary(destination, duration, contextPack, { ...req.body, ptkgContext });
@@ -278,25 +277,6 @@ const handleGenerateItinerary = async (req, res) => {
       fallbackUsed = true;
       verificationResult = verifyItinerary(itineraryData, contextPack);
     }
-
-    // Asynchronously log this experiment run to research-service for Phase 17 Evaluation
-    fetch(`${RESEARCH_SERVICE_URL}/api/research/evaluation/log`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        destination,
-        mode,
-        durationDays: requestedDays,
-        generationTimeMs: Date.now() - startTime,
-        verificationScore: verificationResult?.score || 5,
-        ptkgContextUsed: mode === 'research',
-        ragChunksUsed: ragChunks?.length || 0,
-        itinerary: itineraryData,
-        ptkgContext: ptkgContext || {},
-        verificationResult: verificationResult || {},
-      }),
-    }).catch((err) => console.warn('[AI] Failed to log experiment to research-service:', err.message));
 
     res.json({
       success: true,
@@ -317,7 +297,7 @@ const handleGenerateItinerary = async (req, res) => {
   } catch (err) {
     console.error('[AI] Generation error:', err);
     try {
-      const fallback = generateKGItinerary(req.body.destination, req.body.duration, { candidateSites:[], travelerPreferences:{liked:[]} }, req.body);
+      const fallback = generateKGItinerary(req.body.destination, req.body.duration, { candidateSites: [], travelerPreferences: { liked: [] } }, req.body);
       res.json({ success: true, data: fallback, depkg: { personalized: false, candidateSitesConsidered: 0, verificationScore: '5/5' } });
     } catch (e2) {
       console.error('[AI] Fallback error, using emergency synthesizer:', e2);

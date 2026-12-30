@@ -1,57 +1,52 @@
 {
   "1meKAu3L6PdCMIU4N1XluE2PVGX2": {
     "userId": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
-    "updatedAt": "2026-11-20T06:55:58.025Z",
+    "updatedAt": "2026-11-25T08:24:45.983Z",
     "knowledgeLayers": {
       "facts": [
         {
           "type": "fact",
           "subject": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
-          "predicate": "different_from_planned",
-          "object": "Virupaksha Temple & Inverted Pin-Hole Chamber",
-          "tripId": "6afd9c45595f4b50f2e61122",
-          "destination": "Mysore, Belur",
+          "predicate": "visited",
+          "object": "Mysore Palace Durbar Halls & Golden Howdah",
+          "tripId": "6b0680d230c42a8046e9d352",
+          "destination": "mysuru palace, mysuru palace",
           "experienceType": "place",
-          "timestamp": "2026-11-18T12:43:58.409Z"
+          "timestamp": "2026-11-25T06:34:24.942Z"
         },
         {
           "type": "fact",
           "subject": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
           "predicate": "visited",
           "object": "mysuru palace",
-          "tripId": "6affdaa446e9f92b2490d9b0",
+          "tripId": "6b0680d230c42a8046e9d352",
           "destination": "mysuru palace",
           "experienceType": "trip",
-          "timestamp": "2026-11-25T00:00:00.000Z"
-        },
-        {
-          "type": "fact",
-          "subject": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
-          "predicate": "visited",
-          "object": "Mysore",
-          "tripId": "6afd9c45595f4b50f2e61122",
-          "destination": "Mysore",
-          "experienceType": "trip",
-          "timestamp": "2026-11-26T00:00:00.000Z"
-        },
-        {
-          "type": "fact",
-          "subject": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
-          "predicate": "visited",
-          "object": "Vittala Temple Complex — Entry Ticket",
-          "tripId": null,
-          "destination": "Hampi",
-          "experienceType": "booking",
-          "timestamp": "2027-11-19T00:00:00.000Z"
+          "timestamp": "2026-11-28T00:00:00.000Z"
         }
       ],
-      "experiences": [],
+      "experiences": [
+        {
+          "type": "experience",
+          "experienceId": "EXP_1795588464942_D826A318",
+          "tripId": "6b0680d230c42a8046e9d352",
+          "placeName": "Mysore Palace Durbar Halls & Golden Howdah",
+          "experienceType": "place",
+          "rating": 4,
+          "sentiment": "positive",
+          "crowdLevel": 3,
+          "wouldVisitAgain": "yes",
+          "wouldRecommend": true,
+          "weatherCondition": "Partly Cloudy",
+          "timestamp": "2026-11-25T06:34:24.942Z"
+        }
+      ],
       "preferences": [],
       "inferences": []
     },
     "liked": [],
     "avoided": [],
     "evolution": [],
-    "compressedContext": ""
+    "compressedContext": "=== PERSONAL TRAVEL EXPERIENCE KNOWLEDGE GRAPH (DEPKG) ===\nUser History: 2 visited places, 1 feedback episodes.\nRECENT EPISODIC EVIDENCE:\n- Mysore Palace Durbar Halls & Golden Howdah (place): 4/5, crowd 3/5, weather: Partly Cloudy\n=== END DEPKG EXPERIENCE CONTEXT ==="
   }
 }

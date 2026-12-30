@@ -1,1 +1,638 @@
-[]
+[
+  {
+    "_id": "6b0680d230c42a8046e9d352",
+    "id": "6b0680d230c42a8046e9d352",
+    "userId": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
+    "title": "Trip to mysuru palace",
+    "description": "3-day trip to mysuru palace",
+    "destination": {
+      "city": "mysuru palace",
+      "country": "mysuru palace",
+      "coordinates": {
+        "lat": 0,
+        "lng": 0
+      }
+    },
+    "preferences": {
+      "budget": {
+        "min": 555,
+        "max": 555,
+        "currency": "INR"
+      },
+      "duration": 3,
+      "travelStyle": "budget",
+      "groupSize": 2,
+      "interests": [
+        "culture",
+        "food"
+      ],
+      "accommodation": "hotel",
+      "transport": [
+        "flight"
+      ]
+    },
+    "itinerary": {
+      "generatedBy": "AI",
+      "generatedAt": "2026-11-25T06:31:46.797Z",
+      "days": [
+        {
+          "day": 1,
+          "date": "2026-11-26T00:00:00.000Z",
+          "title": "Day 1 — Mysore: Mysore Palace Durbar Halls",
+          "theme": "",
+          "activities": [
+            {
+              "time": "09:00",
+              "activity": "Mysore Palace Durbar Halls & Golden Howdah",
+              "location": {
+                "name": "Mysore Palace Durbar Halls & Golden Howdah",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.3052,
+                  "lng": 76.655
+                }
+              },
+              "duration": 2.5,
+              "cost": {
+                "amount": 100,
+                "currency": "INR"
+              },
+              "description": "Indo-Saracenic masterpiece designed by Henry Irwin, with rose-glass peacock domes and the 750kg gold throne.",
+              "type": "attraction",
+              "_id": "6b0680d230c42a8046e9d354"
+            },
+            {
+              "time": "11:30",
+              "activity": "Jaganmohan Palace & Sri Jayachamarajendra Art Gallery",
+              "location": {
+                "name": "Jaganmohan Palace & Sri Jayachamarajendra Art Gallery",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.3082,
+                  "lng": 76.649
+                }
+              },
+              "duration": 2,
+              "cost": {
+                "amount": 75,
+                "currency": "INR"
+              },
+              "description": "1861 royal wooden palace housing masterworks by Raja Ravi Varma and antique musical clocks.",
+              "type": "activity",
+              "_id": "6b0680d230c42a8046e9d355"
+            },
+            {
+              "time": "14:30",
+              "activity": "Chamundeshwari Temple & Monolithic Nandi",
+              "location": {
+                "name": "Chamundeshwari Temple & Monolithic Nandi",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.275,
+                  "lng": 76.67
+                }
+              },
+              "duration": 2,
+              "cost": {
+                "amount": 50,
+                "currency": "INR"
+              },
+              "description": "Dravidian temple atop Chamundi Hill (1,000m) with an ancient 1,008-step stone stairway and a 5m monolithic Nandi.",
+              "type": "attraction",
+              "_id": "6b0680d230c42a8046e9d356"
+            },
+            {
+              "time": "17:30",
+              "activity": "Mysore Palace Twilight Illumination & Royal Courtyard Walk",
+              "location": {
+                "name": "Mysore Palace Outer Courtyard",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.3052,
+                  "lng": 76.655
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 100,
+                "currency": "INR"
+              },
+              "description": "Witness 100,000 incandescent bulbs illuminate the grand facade against the twilight sky with classical fanfare.",
+              "type": "activity",
+              "_id": "6b0680d230c42a8046e9d357"
+            }
+          ],
+          "totalCost": {
+            "amount": 0,
+            "currency": "INR"
+          },
+          "_id": "6b0680d230c42a8046e9d353"
+        },
+        {
+          "day": 2,
+          "date": "2026-11-27T00:00:00.000Z",
+          "title": "Day 2 — Mysore: Srirangapatna Island Fortress",
+          "theme": "",
+          "activities": [
+            {
+              "time": "09:00",
+              "activity": "Srirangapatna Island Fortress & Dariya Daulat Bagh",
+              "location": {
+                "name": "Srirangapatna Island Fortress & Dariya Daulat Bagh",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.421,
+                  "lng": 76.685
+                }
+              },
+              "duration": 2.5,
+              "cost": {
+                "amount": 40,
+                "currency": "INR"
+              },
+              "description": "Historic river island capital of Tipu Sultan with teakwood summer palace murals and French-engineered ramparts.",
+              "type": "activity",
+              "_id": "6b0680d230c42a8046e9d359"
+            },
+            {
+              "time": "11:30",
+              "activity": "Keshava Temple Somanathapura",
+              "location": {
+                "name": "Keshava Temple Somanathapura",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.276,
+                  "lng": 76.882
+                }
+              },
+              "duration": 2,
+              "cost": {
+                "amount": 40,
+                "currency": "INR"
+              },
+              "description": "Trikuta (triple-shrine) Hoysala star-shaped temple built in 1268 CE carved completely from chloritic schist soapstone.",
+              "type": "attraction",
+              "_id": "6b0680d230c42a8046e9d35a"
+            },
+            {
+              "time": "17:30",
+              "activity": "Devaraja Market Heritage Walk: Traditional Perfumers & Jasmine Lanes",
+              "location": {
+                "name": "Devaraja Market North Entrance",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.311,
+                  "lng": 76.652
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 150,
+                "currency": "INR"
+              },
+              "description": "Sensory twilight exploration of traditional attar distillation, fresh Mysore Pak tasting, and floral auctions.",
+              "type": "activity",
+              "_id": "6b0680d230c42a8046e9d35b"
+            }
+          ],
+          "totalCost": {
+            "amount": 0,
+            "currency": "INR"
+          },
+          "_id": "6b0680d230c42a8046e9d358"
+        },
+        {
+          "day": 3,
+          "date": "2026-11-28T00:00:00.000Z",
+          "title": "Day 3 — Mysore: Century-Old Devaraja Heritage Market",
+          "theme": "",
+          "activities": [
+            {
+              "time": "09:00",
+              "activity": "Century-Old Devaraja Heritage Market",
+              "location": {
+                "name": "Century-Old Devaraja Heritage Market",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.311,
+                  "lng": 76.652
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 0,
+                "currency": "INR"
+              },
+              "description": "Historic market operating since Tipu Sultan era, famous for fragrant Mysore Mallige jasmine and sandalwood oils.",
+              "type": "activity",
+              "_id": "6b0680d230c42a8046e9d35d"
+            },
+            {
+              "time": "17:30",
+              "activity": "Chamundi Hill Twilight Panoramic Viewpoint & Nandi Trail",
+              "location": {
+                "name": "Chamundi Viewpoint, Mysuru",
+                "address": "Mysuru, Karnataka",
+                "coordinates": {
+                  "lat": 12.275,
+                  "lng": 76.67
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 0,
+                "currency": "INR"
+              },
+              "description": "Overlook the illuminated grid city of Mysuru from the cool hilltop breeze by the sacred monolithic Nandi.",
+              "type": "activity",
+              "_id": "6b0680d230c42a8046e9d35e"
+            }
+          ],
+          "totalCost": {
+            "amount": 0,
+            "currency": "INR"
+          },
+          "_id": "6b0680d230c42a8046e9d35c"
+        }
+      ],
+      "totalCost": {
+        "amount": 0,
+        "currency": "INR"
+      },
+      "summary": "Amazing 3-day adventure in mysuru palace"
+    },
+    "status": "completed",
+    "startDate": "2026-11-26T00:00:00.000Z",
+    "endDate": "2026-11-28T00:00:00.000Z",
+    "notes": "",
+    "isPublic": false,
+    "tags": [
+      "mysuru palace",
+      "mysuru palace",
+      "budget"
+    ],
+    "recommendations": {
+      "localTips": [],
+      "mustSee": [],
+      "budgetTips": [],
+      "safetyTips": []
+    },
+    "createdAt": "2026-11-25T06:31:46.869Z",
+    "updatedAt": "2026-11-25T06:33:04.186Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b00526a90240efde5818fc4",
+    "id": "6b00526a90240efde5818fc4",
+    "userId": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
+    "title": "Trip to Hampi",
+    "description": "4-day trip to Hampi, Karnataka",
+    "destination": {
+      "city": "Hampi",
+      "country": "Karnataka",
+      "coordinates": {
+        "lat": 0,
+        "lng": 0
+      }
+    },
+    "preferences": {
+      "budget": {
+        "min": 670,
+        "max": 670,
+        "currency": "INR"
+      },
+      "duration": 4,
+      "travelStyle": "budget",
+      "groupSize": 2,
+      "interests": [
+        "culture"
+      ],
+      "accommodation": "hotel",
+      "transport": [
+        "flight"
+      ]
+    },
+    "itinerary": {
+      "generatedBy": "AI",
+      "generatedAt": "2026-11-20T14:00:10.553Z",
+      "days": [
+        {
+          "day": 1,
+          "date": "2026-12-01T00:00:00.000Z",
+          "title": "Day 1 — Hampi: Virupaksha Temple",
+          "theme": "",
+          "activities": [
+            {
+              "time": "09:00",
+              "activity": "Virupaksha Temple & Inverted Pin-Hole Chamber",
+              "location": {
+                "name": "Virupaksha Temple & Inverted Pin-Hole Chamber",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3353,
+                  "lng": 76.4599
+                }
+              },
+              "duration": 2,
+              "cost": {
+                "amount": 40,
+                "currency": "INR"
+              },
+              "description": "Continuous 7th-century living shrine with a 50m eastern gopuram and rare inverted shadow chamber.",
+              "type": "attraction",
+              "_id": "6b00526a90240efde5818fc6"
+            },
+            {
+              "time": "11:30",
+              "activity": "Vitthala Temple & Iconic Stone Chariot",
+              "location": {
+                "name": "Vitthala Temple & Iconic Stone Chariot",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3436,
+                  "lng": 76.477
+                }
+              },
+              "duration": 2.5,
+              "cost": {
+                "amount": 40,
+                "currency": "INR"
+              },
+              "description": "UNESCO monument featuring the world-renowned Garuda Stone Chariot and 56 musical acoustic stone pillars.",
+              "type": "activity",
+              "_id": "6b00526a90240efde5818fc7"
+            },
+            {
+              "time": "14:30",
+              "activity": "Hemakuta Hill Monolithic Shrines",
+              "location": {
+                "name": "Hemakuta Hill Monolithic Shrines",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3328,
+                  "lng": 76.4604
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 0,
+                "currency": "INR"
+              },
+              "description": "Cluster of 30+ pre-Vijayanagara triple-chambered rock sanctuaries perched on sloping granite boulders.",
+              "type": "activity",
+              "_id": "6b00526a90240efde5818fc8"
+            },
+            {
+              "time": "17:30",
+              "activity": "Sunset at Hemakuta Hill with Flute & Boulder Panoramas",
+              "location": {
+                "name": "Hemakuta Hill Ridge, Hampi",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3328,
+                  "lng": 76.4604
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 0,
+                "currency": "INR"
+              },
+              "description": "Watch the sun sink behind the Tungabhadra boulder sea with twilight echoes of local temple bells.",
+              "type": "activity",
+              "_id": "6b00526a90240efde5818fc9"
+            }
+          ],
+          "totalCost": {
+            "amount": 0,
+            "currency": "INR"
+          },
+          "_id": "6b00526a90240efde5818fc5"
+        },
+        {
+          "day": 2,
+          "date": "2026-12-02T00:00:00.000Z",
+          "title": "Day 2 — Hampi: Lotus Mahal",
+          "theme": "",
+          "activities": [
+            {
+              "time": "09:00",
+              "activity": "Lotus Mahal & Royal Elephant Stables",
+              "location": {
+                "name": "Lotus Mahal & Royal Elephant Stables",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3204,
+                  "lng": 76.4725
+                }
+              },
+              "duration": 2,
+              "cost": {
+                "amount": 40,
+                "currency": "INR"
+              },
+              "description": "Two-storey secular pavilion blending Islamic cusped arches with recessed terracotta water conduits.",
+              "type": "attraction",
+              "_id": "6b00526a90240efde5818fcb"
+            },
+            {
+              "time": "11:30",
+              "activity": "Royal Enclosure, Stepped Tank & Mahanavami Dibba",
+              "location": {
+                "name": "Royal Enclosure, Stepped Tank & Mahanavami Dibba",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3175,
+                  "lng": 76.4718
+                }
+              },
+              "duration": 2,
+              "cost": {
+                "amount": 0,
+                "currency": "INR"
+              },
+              "description": "Administrative heart of the empire featuring a subterranean secret council chamber and Pushkarani stepwell.",
+              "type": "activity",
+              "_id": "6b00526a90240efde5818fcc"
+            },
+            {
+              "time": "14:30",
+              "activity": "Achyutaraya Temple & Courtesan Street (Sule Bazaar)",
+              "location": {
+                "name": "Achyutaraya Temple & Courtesan Street (Sule Bazaar)",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3375,
+                  "lng": 76.4715
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 0,
+                "currency": "INR"
+              },
+              "description": "Hidden valley temple built in 1534 CE, flanked by grand carved colonnades of the ancient gem bazaar.",
+              "type": "attraction",
+              "_id": "6b00526a90240efde5818fcd"
+            },
+            {
+              "time": "17:30",
+              "activity": "Tungabhadra Coracle River Drift & Purandara Dasa Mandapa Walk",
+              "location": {
+                "name": "Tungabhadra River Ghat, Vitthala Trail",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.341,
+                  "lng": 76.474
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 300,
+                "currency": "INR"
+              },
+              "description": "Traditional round woven boat journey past riverside monolithic Shiva lingas and carved boulders.",
+              "type": "activity",
+              "_id": "6b00526a90240efde5818fce"
+            }
+          ],
+          "totalCost": {
+            "amount": 0,
+            "currency": "INR"
+          },
+          "_id": "6b00526a90240efde5818fca"
+        },
+        {
+          "day": 3,
+          "date": "2026-12-03T00:00:00.000Z",
+          "title": "Day 3 — Hampi: Krishna Temple Complex",
+          "theme": "",
+          "activities": [
+            {
+              "time": "09:00",
+              "activity": "Krishna Temple Complex & Carved Bazaar",
+              "location": {
+                "name": "Krishna Temple Complex & Carved Bazaar",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3289,
+                  "lng": 76.4632
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 0,
+                "currency": "INR"
+              },
+              "description": "Erected in 1513 CE by Krishnadevaraya after the Udayagiri campaign, carved with the 10 incarnations of Vishnu.",
+              "type": "attraction",
+              "_id": "6b00526a90240efde5818fd0"
+            },
+            {
+              "time": "17:30",
+              "activity": "Virupaksha Evening Aarti & Sacred Elephant Lakshmi Blessing",
+              "location": {
+                "name": "Virupaksha Temple Courtyard, Hampi",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.3353,
+                  "lng": 76.4599
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 50,
+                "currency": "INR"
+              },
+              "description": "Participate in the atmospheric evening camphor aarti and witness centuries-old temple rituals.",
+              "type": "activity",
+              "_id": "6b00526a90240efde5818fd1"
+            }
+          ],
+          "totalCost": {
+            "amount": 0,
+            "currency": "INR"
+          },
+          "_id": "6b00526a90240efde5818fcf"
+        },
+        {
+          "day": 4,
+          "date": "2026-12-04T00:00:00.000Z",
+          "title": "Day 4 — Hampi: Anegundi Historic Village",
+          "theme": "",
+          "activities": [
+            {
+              "time": "09:00",
+              "activity": "Anegundi Historic Village & Chintamani Temple",
+              "location": {
+                "name": "Anegundi Historic Village & Chintamani Temple",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.352,
+                  "lng": 76.495
+                }
+              },
+              "duration": 2,
+              "cost": {
+                "amount": 0,
+                "currency": "INR"
+              },
+              "description": "Ancient fortified settlement older than Hampi, featuring traditional water-hyacinth banana-fiber weaving.",
+              "type": "activity",
+              "_id": "6b00526a90240efde5818fd3"
+            },
+            {
+              "time": "17:30",
+              "activity": "Anegundi Heritage Guild & Rural Banana Fiber Artisan Workshop",
+              "location": {
+                "name": "Anegundi Artisan Guild, Kishkindha Trust",
+                "address": "Vijayanagara, Karnataka",
+                "coordinates": {
+                  "lat": 15.352,
+                  "lng": 76.495
+                }
+              },
+              "duration": 1.5,
+              "cost": {
+                "amount": 200,
+                "currency": "INR"
+              },
+              "description": "Meet local women artisans reviving ancient stone-house living traditions and natural-fiber handicrafts.",
+              "type": "activity",
+              "_id": "6b00526a90240efde5818fd4"
+            }
+          ],
+          "totalCost": {
+            "amount": 0,
+            "currency": "INR"
+          },
+          "_id": "6b00526a90240efde5818fd2"
+        }
+      ],
+      "totalCost": {
+        "amount": 0,
+        "currency": "INR"
+      },
+      "summary": "Amazing 4-day adventure in Hampi, Karnataka"
+    },
+    "status": "upcoming",
+    "startDate": "2026-12-01T00:00:00.000Z",
+    "endDate": "2026-12-04T00:00:00.000Z",
+    "notes": "",
+    "isPublic": false,
+    "tags": [
+      "hampi",
+      "karnataka",
+      "budget"
+    ],
+    "recommendations": {
+      "localTips": [],
+      "mustSee": [],
+      "budgetTips": [],
+      "safetyTips": []
+    },
+    "createdAt": "2026-11-20T14:00:10.671Z",
+    "updatedAt": "2026-11-20T14:00:10.704Z",
+    "__v": 0
+  }
+]

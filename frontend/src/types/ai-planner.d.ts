@@ -28,11 +28,6 @@ declare module '@/pages/AiMaps' {
   export default AiMaps;
 }
 
-declare module '@/pages/AiDashboard' {
-  const AiDashboard: any;
-  export default AiDashboard;
-}
-
 declare module '@/components/ui' {
   export const Button: any;
   export const Input: any;

@@ -1,5 +1,125 @@
 [
   {
+    "_id": "EXP_1795588464942_D826A318",
+    "experienceId": "EXP_1795588464942_D826A318",
+    "eventKey": "trip:6b0680d230c42a8046e9d352:d1:a0",
+    "userId": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
+    "tripId": "6b0680d230c42a8046e9d352",
+    "placeId": null,
+    "activityId": "trip:6b0680d230c42a8046e9d352:d1:a0",
+    "experienceType": "place",
+    "title": "Mysore Palace Durbar Halls & Golden Howdah",
+    "destination": "mysuru palace, mysuru palace",
+    "region": "",
+    "placeName": "Mysore Palace Durbar Halls & Golden Howdah",
+    "visitStatus": "visited",
+    "feedbackStatus": "completed",
+    "sourceType": "user_submitted",
+    "plannedData": {
+      "destination": "mysuru palace, mysuru palace",
+      "placeName": "Mysore Palace Durbar Halls & Golden Howdah",
+      "activityName": "Mysore Palace Durbar Halls & Golden Howdah",
+      "plannedTime": "09:00",
+      "plannedDurationHours": 2.5,
+      "estimatedCostINR": 100
+    },
+    "actualData": {
+      "actualActivity": "",
+      "actualTime": "09:00",
+      "actualDurationHours": 2.5,
+      "actualCostINR": 100,
+      "transportMode": "",
+      "groupSize": 1,
+      "companions": "",
+      "skippedReason": ""
+    },
+    "bookingData": {},
+    "weatherContext": {
+      "location": "mysuru palace",
+      "date": "2026-11-25",
+      "condition": "Partly Cloudy",
+      "temperatureC": 31,
+      "rain": false,
+      "humidity": 52,
+      "windKmh": 13.6,
+      "alerts": [
+        "Ideal heritage sightseeing weather! Great visibility for outdoor photography and walking circuits."
+      ],
+      "itineraryChanged": false,
+      "source": "open-meteo-live"
+    },
+    "ratings": {
+      "overall": 4,
+      "experienceQuality": 4,
+      "authenticity": 4,
+      "cleanliness": 4,
+      "crowdLevel": 3,
+      "accessibility": 4,
+      "safety": 5,
+      "valueForMoney": 4,
+      "informationQuality": 4,
+      "satisfaction": 4
+    },
+    "wouldVisitAgain": "yes",
+    "wouldRecommend": true,
+    "enjoyedTags": [],
+    "dislikedTags": [],
+    "nextTimePreferences": [],
+    "moduleMetadata": {},
+    "freeTextFeedback": "",
+    "positiveSignals": [],
+    "negativeSignals": [],
+    "extractedKnowledge": {
+      "place": "Mysore Palace Durbar Halls & Golden Howdah",
+      "positives": [],
+      "negatives": [],
+      "temporalPreferences": [],
+      "weatherImpacts": [],
+      "foodSignals": [],
+      "wellnessSignals": [],
+      "futurePreferences": [],
+      "sentiment": "positive",
+      "sentimentScore": 0.85,
+      "confidence": 0.45,
+      "confidenceLabel": "Low",
+      "extractionMethod": "structured-nlp",
+      "extractedAt": "2026-11-25T06:34:24.942Z"
+    },
+    "sentiment": "positive",
+    "confidence": 0.45,
+    "visitedAt": "2026-11-25T06:34:24.942Z",
+    "createdAt": "2026-11-25T06:34:24.947Z",
+    "updatedAt": "2026-11-25T06:34:24.947Z"
+  },
+  {
+    "_id": "EXP_1795588384202_2BB4472D",
+    "experienceId": "EXP_1795588384202_2BB4472D",
+    "userId": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
+    "eventKey": "trip:6b0680d230c42a8046e9d352",
+    "tripId": "6b0680d230c42a8046e9d352",
+    "placeId": null,
+    "activityId": null,
+    "experienceType": "trip",
+    "title": "Trip to mysuru palace",
+    "destination": "mysuru palace",
+    "region": "",
+    "placeName": "mysuru palace",
+    "visitStatus": "visited",
+    "feedbackStatus": "pending",
+    "sourceType": "auto_generated",
+    "plannedData": {
+      "destination": "mysuru palace",
+      "plannedDate": "2026-11-26T00:00:00.000Z",
+      "plannedDurationHours": 24
+    },
+    "actualData": {},
+    "bookingData": {},
+    "moduleMetadata": {},
+    "visitedAt": "2026-11-28T00:00:00.000Z",
+    "createdAt": "2026-11-25T06:33:04.202Z",
+    "updatedAt": "2026-11-25T06:33:04.202Z"
+  },
+  {
     "_id": "EXP_1795155461400_E20708E6",
     "experienceId": "EXP_1795155461400_E20708E6",
     "userId": "1meKAu3L6PdCMIU4N1XluE2PVGX2",
@@ -157,6 +277,6 @@
     "moduleMetadata": {},
     "visitedAt": "2027-11-19",
     "createdAt": "2026-11-18T12:43:29.103Z",
-    "updatedAt": "2026-11-20T06:55:58.010Z"
+    "updatedAt": "2026-11-20T15:13:07.580Z"
   }
 ]

@@ -14,7 +14,6 @@ import VerifyEmailPage from '@/pages/VerifyEmailPage';
 import DashboardPage from '@/pages/DashboardPage';
 import ProfilePage from '@/pages/ProfilePage';
 import ExploreSitesPage from '@/pages/ExploreSitesPage';
-import AITripPlannerPage from '@/pages/AITripPlannerPage';
 import ImmersiveExperiencesPage from '@/pages/ImmersiveExperiencesPage';
 import SmartUtilitiesPage from '@/pages/SmartUtilitiesPage';
 import CrowdManagementPage from '@/pages/CrowdManagementPage';
@@ -50,8 +49,6 @@ import Trips from '@/pages/Trips';
 import TripDetail from '@/pages/TripDetail';
 // @ts-ignore
 import AiMaps from '@/pages/AiMaps';
-// @ts-ignore
-import AiDashboard from '@/pages/AiDashboard';
 
 const queryClient = new QueryClient({
   defaultOptions: {
