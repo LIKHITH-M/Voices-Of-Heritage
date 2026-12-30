@@ -8,7 +8,6 @@
  *  • Artifacts — heritage artifact cards with 3D viewer modal
  *  • Documents — manuscripts, inscriptions, maps, recipes
  *  • Research  — scholar notes, upload CTA, announcements
- *  • Sites     — linked heritage place profiles
  */
 import React, { useState, Suspense, lazy } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -20,7 +19,7 @@ import VoHLogo from '@/components/VoHLogo';
 const Artifact3DViewer = lazy(() => import('@/components/Artifact3DViewer'));
 
 /* ── Types ───────────────────────────────────────────────────────────────── */
-type Tab = 'overview' | 'artifacts' | 'documents' | 'research' | 'sites';
+type Tab = 'overview' | 'artifacts' | 'documents' | 'research';
 
 interface Artifact {
   id: string;
@@ -55,21 +54,6 @@ interface Document {
   added: string;
   researcher: string;
   tags: string[];
-}
-
-interface HeritageSite {
-  id: string;
-  name: string;
-  state: string;
-  type: string;
-  era: string;
-  desc: string;
-  artifacts: number;
-  documents: number;
-  lat: number;
-  lng: number;
-  tags: string[];
-  imgEmoji: string;
 }
 
 /* ── Data ────────────────────────────────────────────────────────────────── */
@@ -257,51 +241,6 @@ const DOCUMENTS: Document[] = [
   },
 ];
 
-const HERITAGE_SITES: HeritageSite[] = [
-  {
-    id: 's1', name: 'Hampi — Vijayanagara Capital', state: 'Karnataka',
-    type: 'UNESCO World Heritage Site', era: '14th–16th Century',
-    desc: 'Ruins of the last great Hindu empire spanning 650 sq km. Home to the iconic Vittala Temple, stone chariot, and the Virupaksha complex.',
-    artifacts: 18, documents: 34, lat: 15.335, lng: 76.461,
-    tags: ['UNESCO', 'Empire', 'Dravidian', 'Rock-Cut'], imgEmoji: '🏛️',
-  },
-  {
-    id: 's2', name: 'Mahabalipuram Shore Temple', state: 'Tamil Nadu',
-    type: 'UNESCO World Heritage Site', era: '7th–8th Century',
-    desc: 'Pallava-era rock-cut cave temples and monolithic rathas carved directly from granite boulders on the Bay of Bengal coast.',
-    artifacts: 11, documents: 19, lat: 12.626, lng: 80.192,
-    tags: ['UNESCO', 'Pallava', 'Rock-Cut', 'Shore'], imgEmoji: '🌊',
-  },
-  {
-    id: 's3', name: 'Konark Sun Temple', state: 'Odisha',
-    type: 'UNESCO World Heritage Site', era: '13th Century',
-    desc: 'The Black Pagoda — a 13th-century chariot-form temple dedicated to Surya with 24 giant decorated wheels and astronomical precision.',
-    artifacts: 9, documents: 14, lat: 19.887, lng: 86.094,
-    tags: ['UNESCO', 'Ganga', 'Sun', 'Astronomy'], imgEmoji: '☀️',
-  },
-  {
-    id: 's4', name: 'Ajanta Caves', state: 'Maharashtra',
-    type: 'UNESCO World Heritage Site', era: '2nd Century BCE – 6th Century CE',
-    desc: 'Buddhist monastic complex of 29 caves with the finest surviving examples of ancient Indian paintings and sculpture in polychrome pigment.',
-    artifacts: 23, documents: 41, lat: 20.551, lng: 75.703,
-    tags: ['UNESCO', 'Buddhist', 'Mural', 'Cave'], imgEmoji: '🪔',
-  },
-  {
-    id: 's5', name: 'Belur & Halebidu Temples', state: 'Karnataka',
-    type: 'World Heritage Nominee', era: '12th Century',
-    desc: 'The finest expression of Hoysala temple architecture — star-shaped platforms with friezes of elephants, horses, scrolls, and divine figures.',
-    artifacts: 14, documents: 22, lat: 13.164, lng: 75.863,
-    tags: ['Hoysala', 'Stellate', 'Sculpture', 'Karnataka'], imgEmoji: '⭐',
-  },
-  {
-    id: 's6', name: 'Brihadeeswarar Temple', state: 'Tamil Nadu',
-    type: 'UNESCO World Heritage Site', era: '1010 CE',
-    desc: 'The tallest temple vimana of its age — a 66 m pyramidal tower built by Raja Raja Chola I without a shadow at noon due to engineering precision.',
-    artifacts: 16, documents: 28, lat: 10.787, lng: 79.137,
-    tags: ['UNESCO', 'Chola', 'Dravidian', 'Architecture'], imgEmoji: '🕌',
-  },
-];
-
 /* ── Colour tokens ────────────────────────────────────────────────────────── */
 const C = {
   bg:      'var(--voh-bg)',
@@ -336,25 +275,22 @@ const CONDITION_COLORS: Record<string, string> = {
 export default function DigitalArchivesPage() {
   const { theme } = useTheme();
   const navigate = useNavigate();
-  const [tab,        setTab]        = useState<Tab | 'exhibitions' | 'collections'>('overview');
+  const [tab,        setTab]        = useState<Tab | 'collections'>('overview');
   const [docFilter,  setDocFilter]  = useState('all');
   const [search,     setSearch]     = useState('');
   const [viewer3d,   setViewer3d]   = useState<Artifact | null>(null);
   const [artFilter,  setArtFilter]  = useState('all');
 
-  const SIDEBAR_ITEMS: { id: Tab | 'exhibitions' | 'collections'; iconUrl: string; label: string; sub: string }[] = [
+  const SIDEBAR_ITEMS: { id: Tab | 'collections'; iconUrl: string; label: string; sub: string }[] = [
     { id: 'overview',   iconUrl: '🏠', label: 'Overview',    sub: '' },
     { id: 'artifacts',  iconUrl: '🗿', label: 'Artifacts',   sub: '3D Scans & Objects' },
     { id: 'documents',  iconUrl: '📜', label: 'Documents',   sub: 'Manuscripts & Maps' },
     { id: 'research',   iconUrl: '🔬', label: 'Research Hub',sub: 'Scholars & Papers' },
-    { id: 'sites',      iconUrl: '🏛️', label: 'Heritage Sites',sub: 'Linked Locations' },
-    { id: 'exhibitions',iconUrl: '🖼️', label: 'Exhibitions', sub: 'Virtual Galleries' },
     { id: 'collections',iconUrl: '📦', label: 'Collections', sub: 'Curated Themes' },
   ];
 
   const totalArtifacts  = ARTIFACTS.length + 286;
   const totalDocuments  = DOCUMENTS.length + 1294;
-  const totalSites      = HERITAGE_SITES.length + 84;
   const totalResearchers= 312;
 
   const filteredArtifacts = ARTIFACTS.filter(a => {
@@ -477,7 +413,7 @@ export default function DigitalArchivesPage() {
     .da-content::-webkit-scrollbar-thumb { background:rgba(217, 156, 83, 0.25);border-radius:3px; }
 
     /* Stats Grid */
-    .da-stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; }
+    .da-stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; }
     .da-stat-card {
       background:${C.surface}; border:1px solid ${C.border}; border-radius:16px; padding:1.2rem;
       display:flex; flex-direction:column; position:relative; overflow:hidden;
@@ -590,15 +526,6 @@ export default function DigitalArchivesPage() {
       -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 100%);
     }
 
-    /* Tags */
-    .da-tags-container { display:flex; flex-wrap:wrap; gap:.6rem; }
-    .da-site-tag {
-      padding:.4rem .8rem; border-radius:8px; border:1px solid ${C.border};
-      color:${C.gold}; font-size:.75rem; background:none; cursor:pointer; display:flex; align-items:center; gap:.4rem;
-      transition:all .15s;
-    }
-    .da-site-tag:hover { border-color:${C.gold}; background:rgba(217, 156, 83, 0.1); }
-    
     /* Category Bottom */
     .da-category-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:1rem; margin-top:1rem; }
     .da-cat-card {
@@ -790,7 +717,6 @@ export default function DigitalArchivesPage() {
                 {[
                   { label: 'Artifacts Digitized', val: totalArtifacts, icon: '🧊', color: '#a855f7', path: 'M0,20 Q20,10 40,25 T80,15 T120,20' },
                   { label: 'Documents Archived', val: totalDocuments, icon: '📄', color: '#3b82f6', path: 'M0,15 Q20,25 40,15 T80,20 T120,10' },
-                  { label: 'Heritage Sites Linked', val: totalSites, icon: '🏛️', color: '#22c55e', path: 'M0,25 Q30,5 50,15 T100,5 T120,20' },
                   { label: 'Active Researchers', val: totalResearchers, icon: '👥', color: '#f97316', path: 'M0,20 Q20,30 50,10 T90,25 T120,15' },
                 ].map((s,i) => (
                   <div key={i} className="da-stat-card">
@@ -891,30 +817,6 @@ export default function DigitalArchivesPage() {
                       ))}
                     </div>
                   </div>
-
-                  {/* Linked Heritage Sites */}
-                  <div className="da-section-card">
-                    <div className="da-section-header">
-                      <div className="da-section-title">LINKED HERITAGE SITES</div>
-                      <div className="da-view-all">View all &rarr;</div>
-                    </div>
-                    <div className="da-tags-container">
-                      {[
-                        { n: 'Hampi', e: '🏛️' },
-                        { n: 'Mahabalipuram Shore Temple', e: '🏛️' },
-                        { n: 'Konark Sun Temple', e: '🏛️' },
-                        { n: 'Belur & Halebidu Temples', e: '🏛️' },
-                        { n: 'Brihadeeswarar Temple', e: '🏛️' },
-                        { n: 'Ajanta Caves', e: '🏛️' },
-                        { n: 'Ellora Caves', e: '🏛️' },
-                      ].map((tag, i) => (
-                         <button key={i} className="da-site-tag">
-                           {tag.e} {tag.n}
-                         </button>
-                      ))}
-                      <button className="da-site-tag" style={{ borderStyle: 'dashed' }}>+ 3 more</button>
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -960,7 +862,7 @@ export default function DigitalArchivesPage() {
               <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '.75rem' }}>
                 <div>
                   <h1 style={{ fontSize: '1.3rem', fontWeight: 700, margin: '0 0 3px', fontFamily: "'Cinzel', serif" }}>🗿 Heritage Artifacts</h1>
-                  <p style={{ color: C.muted, fontSize: '.82rem', margin: 0 }}>Digitally preserved artifacts with interactive 3D viewers, linked to heritage sites</p>
+                  <p style={{ color: C.muted, fontSize: '.82rem', margin: 0 }}>Digitally preserved artifacts with interactive 3D viewers</p>
                 </div>
                 <button className="da-btn-launch" style={{ background: `linear-gradient(135deg, ${C.amber}, ${C.gold})`, color: '#fff', border: 'none' }}>⬆️ Submit Artifact</button>
               </div>
