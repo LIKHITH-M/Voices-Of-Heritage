@@ -1,13 +1,11 @@
 /**
  * DigitalArchivesPage.tsx
- * Phase 7 — Digital Archives & Research Hub
+ * Phase 7 — Digital Archives
  *
  * Sections:
- *  • Sidebar navigation (same pattern as AITripPlannerPage)
+ *  • Sidebar navigation
  *  • Overview  — hero stats + featured 3D scan
  *  • Artifacts — heritage artifact cards with 3D viewer modal
- *  • Documents — manuscripts, inscriptions, maps, recipes
- *  • Research  — scholar notes, upload CTA, announcements
  */
 import React, { useState, Suspense, lazy } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -19,7 +17,7 @@ import VoHLogo from '@/components/VoHLogo';
 const Artifact3DViewer = lazy(() => import('@/components/Artifact3DViewer'));
 
 /* ── Types ───────────────────────────────────────────────────────────────── */
-type Tab = 'overview' | 'artifacts' | 'documents' | 'research';
+type Tab = 'overview' | 'artifacts';
 
 interface Artifact {
   id: string;
@@ -39,21 +37,6 @@ interface Artifact {
   lng: number;
   discovered: string;
   condition: 'Excellent' | 'Good' | 'Fragile' | 'Restored';
-}
-
-interface Document {
-  id: string;
-  title: string;
-  type: 'manuscript' | 'inscription' | 'map' | 'photograph' | 'recipe' | 'scroll';
-  language: string;
-  era: string;
-  site: string;
-  state: string;
-  size: string;
-  desc: string;
-  added: string;
-  researcher: string;
-  tags: string[];
 }
 
 /* ── Data ────────────────────────────────────────────────────────────────── */
@@ -154,93 +137,6 @@ const ARTIFACTS: Artifact[] = [
   },
 ];
 
-const DOCUMENTS: Document[] = [
-  {
-    id: 'd1',
-    title: 'Mackenzie Collection — Hampi Manuscripts',
-    type: 'manuscript',
-    language: 'Kannada / Telugu',
-    era: '1800 CE (Copies of 15th C originals)',
-    site: 'Hampi',
-    state: 'Karnataka',
-    size: '847 folios',
-    desc: 'Digitised folios from the Colin Mackenzie survey documenting temple endowments, land grants, and ritual calendars of the Vijayanagara court.',
-    added: '2024-03-14',
-    researcher: 'Dr. Priya Nair',
-    tags: ['Vijayanagara', 'Land Grant', 'Ritual'],
-  },
-  {
-    id: 'd2',
-    title: 'Ajanta Cave Survey Maps — ASI 1920',
-    type: 'map',
-    language: 'English / Devanagari',
-    era: '1920 CE',
-    site: 'Ajanta',
-    state: 'Maharashtra',
-    size: '34 plates',
-    desc: 'Archival survey maps prepared by the Archaeological Survey of India detailing cave dimensions, mural extents, and sculpture inventories.',
-    added: '2023-11-08',
-    researcher: 'Dr. Arjun Mehta',
-    tags: ['ASI', 'Survey', 'Cave', 'Buddhist'],
-  },
-  {
-    id: 'd3',
-    title: 'Brihadeeswarar Temple Copper Plate',
-    type: 'inscription',
-    language: 'Tamil / Grantha',
-    era: '1010 CE',
-    site: 'Thanjavur',
-    state: 'Tamil Nadu',
-    size: '8 plates',
-    desc: 'Royal copper plate inscription by Raja Raja Chola I detailing the consecration gifts of the Brihadeeswarar temple — a primary epigraphic source.',
-    added: '2024-01-22',
-    researcher: 'Prof. Lakshmi Subramanian',
-    tags: ['Chola', 'Copper Plate', 'Temple', 'Primary Source'],
-  },
-  {
-    id: 'd4',
-    title: 'Hampi Bazaar — 1930s Photographic Archive',
-    type: 'photograph',
-    language: 'Visual',
-    era: '1930–1940 CE',
-    site: 'Hampi',
-    state: 'Karnataka',
-    size: '214 prints',
-    desc: 'Glass plate negatives and silver gelatin prints documenting the pre-independence state of the Hampi bazaar, chariot street, and temple gopurams.',
-    added: '2024-06-01',
-    researcher: 'Heritage Documentation Cell',
-    tags: ['Photography', 'Bazaar', 'Colonial Period'],
-  },
-  {
-    id: 'd5',
-    title: 'Saraswat Bhojan Cookbook — Traditional Recipes',
-    type: 'recipe',
-    language: 'Konkani / Marathi',
-    era: '18th–19th Century CE',
-    site: 'Goa',
-    state: 'Goa',
-    size: '312 recipes',
-    desc: 'A digitised culinary archive of traditional Saraswat cuisine from temple kitchens and merchant households, including seasonal festival menus.',
-    added: '2024-04-12',
-    researcher: 'Cultural Culinary Trust',
-    tags: ['Food', 'Recipe', 'Saraswat', 'Tradition'],
-  },
-  {
-    id: 'd6',
-    title: 'Rajput Miniature Painting Scrolls',
-    type: 'scroll',
-    language: 'Braj Bhasha / Persian',
-    era: '17th Century CE',
-    site: 'Jaipur',
-    state: 'Rajasthan',
-    size: '62 scrolls',
-    desc: 'Phad-style narrative scroll paintings depicting Krishna Leela, royal hunts, and court ceremonies from the Amber kingdom.',
-    added: '2024-02-28',
-    researcher: 'Dr. Vinita Sharma',
-    tags: ['Rajput', 'Miniature', 'Painting', 'Court'],
-  },
-];
-
 /* ── Colour tokens ────────────────────────────────────────────────────────── */
 const C = {
   bg:      'var(--voh-bg)',
@@ -251,15 +147,6 @@ const C = {
   gold:    'var(--voh-gold, #d97706)',
   text:    'var(--voh-text)',
   muted:   'var(--voh-muted)',
-};
-
-const TYPE_COLORS: Record<string, string> = {
-  manuscript: '#5B21B6',
-  inscription:'#0F766E',
-  map:        '#15803D',
-  photograph: '#B45309',
-  recipe:     '#C2410C',
-  scroll:     '#BE185D',
 };
 
 const CONDITION_COLORS: Record<string, string> = {
@@ -275,33 +162,21 @@ const CONDITION_COLORS: Record<string, string> = {
 export default function DigitalArchivesPage() {
   const { theme } = useTheme();
   const navigate = useNavigate();
-  const [tab,        setTab]        = useState<Tab | 'collections'>('overview');
-  const [docFilter,  setDocFilter]  = useState('all');
+  const [tab,        setTab]        = useState<Tab>('overview');
   const [search,     setSearch]     = useState('');
   const [viewer3d,   setViewer3d]   = useState<Artifact | null>(null);
   const [artFilter,  setArtFilter]  = useState('all');
 
-  const SIDEBAR_ITEMS: { id: Tab | 'collections'; iconUrl: string; label: string; sub: string }[] = [
+  const SIDEBAR_ITEMS: { id: Tab; iconUrl: string; label: string; sub: string }[] = [
     { id: 'overview',   iconUrl: '🏠', label: 'Overview',    sub: '' },
     { id: 'artifacts',  iconUrl: '🗿', label: 'Artifacts',   sub: '3D Scans & Objects' },
-    { id: 'documents',  iconUrl: '📜', label: 'Documents',   sub: 'Manuscripts & Maps' },
-    { id: 'research',   iconUrl: '🔬', label: 'Research Hub',sub: 'Scholars & Papers' },
-    { id: 'collections',iconUrl: '📦', label: 'Collections', sub: 'Curated Themes' },
   ];
 
   const totalArtifacts  = ARTIFACTS.length + 286;
-  const totalDocuments  = DOCUMENTS.length + 1294;
-  const totalResearchers= 312;
 
   const filteredArtifacts = ARTIFACTS.filter(a => {
     if (artFilter !== 'all' && a.type.toLowerCase() !== artFilter) return false;
     if (search && !a.name.toLowerCase().includes(search.toLowerCase()) && !a.site.toLowerCase().includes(search.toLowerCase())) return false;
-    return true;
-  });
-
-  const filteredDocs = DOCUMENTS.filter(d => {
-    if (docFilter !== 'all' && d.type !== docFilter) return false;
-    if (search && !d.title.toLowerCase().includes(search.toLowerCase()) && !d.site.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
 
@@ -413,7 +288,7 @@ export default function DigitalArchivesPage() {
     .da-content::-webkit-scrollbar-thumb { background:rgba(217, 156, 83, 0.25);border-radius:3px; }
 
     /* Stats Grid */
-    .da-stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; }
+    .da-stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1.2rem; }
     .da-stat-card {
       background:${C.surface}; border:1px solid ${C.border}; border-radius:16px; padding:1.2rem;
       display:flex; flex-direction:column; position:relative; overflow:hidden;
@@ -527,7 +402,7 @@ export default function DigitalArchivesPage() {
     }
 
     /* Category Bottom */
-    .da-category-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:1rem; margin-top:1rem; }
+    .da-category-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; margin-top:1rem; }
     .da-cat-card {
       background:${C.surface}; border:1px solid ${C.border}; border-radius:12px; overflow:hidden;
       cursor:pointer; transition:all .2s;
@@ -660,7 +535,7 @@ export default function DigitalArchivesPage() {
           <div className="da-logo-icon">🏛️</div>
           <div>
             <div className="da-logo-title">Heritage Vault</div>
-            <div className="da-logo-sub">Digital Archives & Research Hub</div>
+            <div className="da-logo-sub">Digital Archives</div>
           </div>
         </div>
         <div className="da-nav-list">
@@ -694,7 +569,7 @@ export default function DigitalArchivesPage() {
           <div className="da-header-right">
             <div className="da-search-box">
               <span style={{ color: C.muted }}>🔍</span>
-              <input type="text" placeholder="Search archives, artifacts, documents..." />
+              <input type="text" placeholder="Search archives, artifacts..." />
             </div>
             
             {/* Theme Toggle Button */}
@@ -716,8 +591,6 @@ export default function DigitalArchivesPage() {
               <div className="da-stats-grid">
                 {[
                   { label: 'Artifacts Digitized', val: totalArtifacts, icon: '🧊', color: '#a855f7', path: 'M0,20 Q20,10 40,25 T80,15 T120,20' },
-                  { label: 'Documents Archived', val: totalDocuments, icon: '📄', color: '#3b82f6', path: 'M0,15 Q20,25 40,15 T80,20 T120,10' },
-                  { label: 'Active Researchers', val: totalResearchers, icon: '👥', color: '#f97316', path: 'M0,20 Q20,30 50,10 T90,25 T120,15' },
                 ].map((s,i) => (
                   <div key={i} className="da-stat-card">
                     <div className="da-stat-icon" style={{ background: `${s.color}15`, color: s.color, border: `1px solid ${s.color}40` }}>{s.icon}</div>
@@ -828,21 +701,15 @@ export default function DigitalArchivesPage() {
                 </div>
                 <div className="da-category-grid">
                   {[
+                    { t: 'Architecture', s: 'Temple & Stone Work', e: '🏛️', filter: 'architecture' },
                     { t: 'Sculptures', s: 'Stone & Metal Art', e: '🗿', filter: 'sculpture' },
-                    { t: 'Manuscripts', s: 'Ancient Texts', e: '📜', filter: 'manuscript' },
                     { t: 'Inscriptions', s: 'Stone & Copper Plates', e: '🪨', filter: 'inscription' },
-                    { t: 'Maps', s: 'Historical Maps', e: '🗺️', filter: 'map' },
-                    { t: 'Photographs', s: 'Vintage Collection', e: '📷', filter: 'photograph' },
-                    { t: 'Recipes', s: 'Culinary Heritage', e: '🍛', filter: 'recipe' },
+                    { t: 'Murals', s: 'Wall Paintings', e: '🎨', filter: 'mural' },
+                    { t: 'Bronze Casts', s: 'Lost-Wax Metallurgy', e: '🥉', filter: 'bronze cast' },
                   ].map((cat, i) => (
                     <div key={i} className="da-cat-card" onClick={() => {
-                        if(['manuscript','map','photograph','recipe'].includes(cat.filter)) {
-                            setTab('documents');
-                            setDocFilter(cat.filter);
-                        } else {
-                            setTab('artifacts');
-                            setArtFilter(cat.filter);
-                        }
+                        setTab('artifacts');
+                        setArtFilter(cat.filter);
                     }}>
                       <div className="da-cat-img">{cat.e}</div>
                       <div className="da-cat-info">
@@ -904,14 +771,6 @@ export default function DigitalArchivesPage() {
                 ))}
               </div>
             </div>
-          )}
-
-          {tab !== 'overview' && tab !== 'artifacts' && (
-             <div style={{ padding: '4rem', textAlign: 'center', color: C.muted }}>
-               <h2>{SIDEBAR_ITEMS.find(s => s.id === tab)?.label} Segment</h2>
-               <p>Content for this tab is available in the full repository context.</p>
-               <button className="da-btn-launch" onClick={() => setTab('overview')} style={{ marginTop: '1rem' }}>Return to Overview</button>
-             </div>
           )}
 
         </div>
