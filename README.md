@@ -92,9 +92,9 @@ Simply run this script from the project root to automatically start all microser
 
 This starts:
 - 🌐 **Frontend Web App**: http://localhost:3000
-- 🧠 **AI Trip Planner Client**: http://localhost:3001
 - 🔐 **Auth Microservice**: http://localhost:4001
 - 🤖 **AI Trip Planner API**: http://localhost:5002
+- 🔬 **Research Service API**: http://localhost:5003 *(Windows launcher: `npm run start:win`)*
 
 Press `Ctrl + C` in the terminal anytime to cleanly stop all services.
 
