@@ -22,15 +22,24 @@ const researchApi = axios.create({
 });
 
 // Attach Firebase ID token to every request (same pattern as api.ts)
-researchApi.interceptors.request.use(async (config) => {
+export async function getResearchAuthHeaders(extraHeaders: Record<string, string> = {}): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { ...extraHeaders };
   try {
     const currentUser = auth.currentUser;
     if (currentUser) {
       const token = await currentUser.getIdToken();
-      config.headers.Authorization = `Bearer ${token}`;
+      headers.Authorization = `Bearer ${token}`;
     }
   } catch {
-    // Non-critical — research endpoints are not auth-gated yet
+    // Let the server return 401 if token retrieval fails
+  }
+  return headers;
+}
+
+researchApi.interceptors.request.use(async (config) => {
+  const authHeaders = await getResearchAuthHeaders();
+  if (authHeaders.Authorization) {
+    config.headers.Authorization = authHeaders.Authorization;
   }
   return config;
 });

@@ -19,7 +19,7 @@ import 'leaflet/dist/leaflet.css';
 import { useAuth } from '@/context/AuthContext';
 import { lazy, Suspense } from 'react';
 import { ResearchModeToggle, PlannerMode, normalizePlannerMode } from '@/components/research/ResearchModeToggle';
-import { finalizeTrip, recordActualVisits } from '@/lib/researchApi';
+import { finalizeTrip, recordActualVisits, getResearchAuthHeaders } from '@/lib/researchApi';
 import ExplainabilityPanel from '@/components/research/ExplainabilityPanel';
 import TripResultHeroCard from '@/components/trip/TripResultHeroCard';
 import InteractiveTripMap from '@/components/trip/InteractiveTripMap';
@@ -36,9 +36,10 @@ const RESEARCH_API = import.meta.env.VITE_RESEARCH_SERVICE_URL || 'http://localh
 /** Save a generated trip to the backend research-service (non-blocking) */
 async function persistTripToBackend(tripPayload: any): Promise<string | null> {
   try {
+    const headers = await getResearchAuthHeaders({ 'Content-Type': 'application/json' });
     const res = await fetch(`${RESEARCH_API}/trips`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(tripPayload),
     });
     if (res.ok) {
@@ -60,9 +61,10 @@ async function persistTripItinerary(
 ) {
   if (!userId || !tripId || tripId.startsWith('trip_')) return;
   try {
+    const headers = await getResearchAuthHeaders({ 'Content-Type': 'application/json' });
     await fetch(`${RESEARCH_API}/trips/${encodeURIComponent(userId)}/${encodeURIComponent(tripId)}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ itinerary, ...(modificationEvent ? { modificationEvent } : {}) }),
     });
   } catch {
@@ -790,20 +792,24 @@ export default function TripPlannerPage() {
       originalName: moved?.name,
       newName: `Position ${newIdx + 1}`,
     });
-    fetch(`${RESEARCH_API}/experiences`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        tripId: trip.id,
-        eventType: 'itinerary_modification',
-        payload: {
-          action: 'reorder_day',
-          monumentName: moved?.name,
-          destination: trip.destination,
-        },
-      }),
-    }).catch(() => {});
+    getResearchAuthHeaders({ 'Content-Type': 'application/json' })
+      .then((headers) =>
+        fetch(`${RESEARCH_API}/experiences`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            userId,
+            tripId: trip.id,
+            eventType: 'itinerary_modification',
+            payload: {
+              action: 'reorder_day',
+              monumentName: moved?.name,
+              destination: trip.destination,
+            },
+          }),
+        })
+      )
+      .catch(() => {});
   }, [trip, authUser]);
 
   const handleFinalizeItinerary = useCallback(async () => {
@@ -921,25 +927,29 @@ export default function TripPlannerPage() {
     setEditingActivity(null);
 
     // Log modification event for behaviour-grounded evaluation & DEPKG
-    fetch(`${RESEARCH_API}/experiences`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        tripId: trip.id,
-        eventType: 'itinerary_modification',
-        payload: {
-          action: isAdded ? 'add_activity' : isReplaced ? 'replace_activity' : 'edit_activity',
-          originalRecommendation: previousName,
-          selectedChoice: updated.name,
-          reason: reason || undefined,
-          monumentName: updated.name,
-          time: updated.time,
-          cost: updated.cost,
-          destination: trip.destination,
-        },
-      }),
-    }).catch(() => {});
+    getResearchAuthHeaders({ 'Content-Type': 'application/json' })
+      .then((headers) =>
+        fetch(`${RESEARCH_API}/experiences`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            userId,
+            tripId: trip.id,
+            eventType: 'itinerary_modification',
+            payload: {
+              action: isAdded ? 'add_activity' : isReplaced ? 'replace_activity' : 'edit_activity',
+              originalRecommendation: previousName,
+              selectedChoice: updated.name,
+              reason: reason || undefined,
+              monumentName: updated.name,
+              time: updated.time,
+              cost: updated.cost,
+              destination: trip.destination,
+            },
+          }),
+        })
+      )
+      .catch(() => {});
   }, [trip, authUser]);
 
   const handleDeleteActivity = useCallback((dayIndex: number, actIndex: number, reason: string) => {
@@ -982,22 +992,26 @@ export default function TripPlannerPage() {
     setEditingActivity(null);
 
     // Log removal event (NOT automatically treated as negative preference without reason)
-    fetch(`${RESEARCH_API}/experiences`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userId,
-        tripId: trip.id,
-        eventType: 'itinerary_modification',
-        payload: {
-          action: 'delete_activity',
-          originalRecommendation: deletedName,
-          reason: reason || undefined,
-          monumentName: deletedName,
-          destination: trip.destination,
-        },
-      }),
-    }).catch(() => {});
+    getResearchAuthHeaders({ 'Content-Type': 'application/json' })
+      .then((headers) =>
+        fetch(`${RESEARCH_API}/experiences`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            userId,
+            tripId: trip.id,
+            eventType: 'itinerary_modification',
+            payload: {
+              action: 'delete_activity',
+              originalRecommendation: deletedName,
+              reason: reason || undefined,
+              monumentName: deletedName,
+              destination: trip.destination,
+            },
+          }),
+        })
+      )
+      .catch(() => {});
   }, [trip, authUser]);
 
   const [form, setForm] = useState<TripForm>({

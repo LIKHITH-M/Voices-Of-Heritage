@@ -11,11 +11,12 @@
 const express = require('express');
 const router = express.Router();
 const ptkgController = require('../controllers/ptkg.controller');
+const { requireSelfOrInternal } = require('../middleware/auth');
 
-router.get('/:userId', ptkgController.getSummary);
-router.get('/:userId/graph', ptkgController.getGraph);
-router.get('/:userId/preferences', ptkgController.getPreferences);
-router.post('/:userId/build', ptkgController.triggerBuild);
+router.get('/:userId', requireSelfOrInternal('userId'), ptkgController.getSummary);
+router.get('/:userId/graph', requireSelfOrInternal('userId'), ptkgController.getGraph);
+router.get('/:userId/preferences', requireSelfOrInternal('userId'), ptkgController.getPreferences);
+router.post('/:userId/build', requireSelfOrInternal('userId'), ptkgController.triggerBuild);
 
 module.exports = router;
 

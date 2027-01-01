@@ -1,5 +1,8 @@
 # 🏛️ VOICES OF HERITAGE — Website Development Pipeline
 
+> [!NOTE]
+> **Historical Blueprint / Long-Term Roadmap:** This 18-phase document captures the original full-platform vision (Next.js, 15 microservices, FastAPI ML, blockchain). For the **currently implemented architecture** (React 18 + Vite frontend and 3 Node.js/Express microservices), see [`README.md`](../README.md) and [`docs/TECH_STACK.md`](./TECH_STACK.md).
+
 > **Project Title:** Voices of Heritage
 > **Type:** Heritage Tourism & Cultural Platform
 > **Architecture:** Full-Stack Web Application with Microservices

@@ -34,18 +34,6 @@ const PARTICLES = [
 
 const FEATURES = [
   {
-    icon: '🌐',
-    title: 'Immersive Experiences',
-    desc: "Step inside India's heritage — VR/AR tours, 360° storytelling, and live WebRTC-guided journeys through ancient sites.",
-    color: '#f59e0b',
-  },
-  {
-    icon: '📚',
-    title: 'Digital Archives',
-    desc: 'Explore centuries of history — manuscripts, 3D artifact scans, research papers, and a living knowledge hub.',
-    color: '#60a5fa',
-  },
-  {
     icon: '🎒',
     title: 'Activity Booking',
     desc: 'Book heritage treks, sunrise viewings, photography tours, and culinary trails — all in one place.',
@@ -94,8 +82,6 @@ const NAV_LINKS = [
   { label: 'Home',        href: '#hero' },
   { label: 'Features',    href: '#features' },
   { label: 'About',       href: '#about' },
-  { label: 'Archives',    href: '#archives' },
-  { label: 'Experiences', href: '#experiences' },
 ];
 
 // ─── Logo SVG ─────────────────────────────────────────────────────────────────
@@ -444,85 +430,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Archives Teaser ──────────────────────────────────────────────── */}
-      <section id="archives" className="landing-section landing-archives-section">
-        <div className="landing-section-inner">
-          <div className="landing-section-header">
-            <span className="landing-section-tag">Digital Archives</span>
-            <h2 className="landing-section-title">Centuries of Knowledge,<br/><span className="landing-text-gold">Now Searchable</span></h2>
-          </div>
-          <div className="landing-archives-grid">
-            {[
-              { icon: '📜', label: 'Manuscripts', count: '12,400+', color: '#f59e0b' },
-              { icon: '🏺', label: '3D Artifacts', count: '3,800+',  color: '#60a5fa' },
-              { icon: '📖', label: 'Research Papers', count: '6,200+', color: '#34d399' },
-              { icon: '🖼️', label: 'Heritage Photos', count: '85,000+', color: '#f472b6' },
-              { icon: '🎵', label: 'Folk Recordings', count: '2,100+', color: '#a78bfa' },
-              { icon: '🗿', label: 'Inscriptions', count: '9,500+', color: '#fb923c' },
-            ].map(item => (
-              <div key={item.label} className="landing-archive-card glass-card">
-                <span className="landing-archive-icon" style={{ color: item.color }}>{item.icon}</span>
-                <span className="landing-archive-count" style={{ color: item.color }}>{item.count}</span>
-                <span className="landing-archive-label">{item.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Experiences Teaser ───────────────────────────────────────────── */}
-      <section id="experiences" className="landing-section landing-exp-section">
-        <div className="landing-section-inner">
-          <div className="landing-section-header">
-            <span className="landing-section-tag">Immersive Experiences</span>
-            <h2 className="landing-section-title">Walk Through History<br/><span className="landing-text-gold">Like Never Before</span></h2>
-            <p className="landing-section-desc">
-              From a moonlit walk through Hampi's ruins to a VR flyover of the Brihadeeswarar Temple — we bring heritage alive.
-            </p>
-          </div>
-          <div className="landing-exp-cards">
-            {[
-              {
-                title: 'Hampi Ruins Walk',
-                type: 'VR Experience',
-                place: 'Karnataka',
-                color: 'from-amber-900/60 to-yellow-900/40',
-                emoji: '🏔️',
-              },
-              {
-                title: 'Ajanta Cave Stories',
-                type: '360° Tour',
-                place: 'Maharashtra',
-                color: 'from-blue-900/60 to-indigo-900/40',
-                emoji: '🕌',
-              },
-              {
-                title: 'Rajasthan Haveli Trail',
-                type: 'Live Guide Tour',
-                place: 'Rajasthan',
-                color: 'from-rose-900/60 to-pink-900/40',
-                emoji: '🏰',
-              },
-              {
-                title: 'Khajuraho Insight',
-                type: 'AR Overlay',
-                place: 'Madhya Pradesh',
-                color: 'from-purple-900/60 to-violet-900/40',
-                emoji: '🗿',
-              },
-            ].map(e => (
-              <div key={e.title} className="landing-exp-card glass-card">
-                <div className="landing-exp-emoji">{e.emoji}</div>
-                <div className="landing-exp-type">{e.type}</div>
-                <div className="landing-exp-title">{e.title}</div>
-                <div className="landing-exp-place">📍 {e.place}</div>
-                <div className="landing-exp-cta">Explore →</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── CTA Banner ───────────────────────────────────────────────────── */}
       <section className="landing-cta-section">
         <div className="landing-cta-mandala" aria-hidden="true">
@@ -571,7 +478,7 @@ export default function LandingPage() {
           <div className="landing-footer-links">
             <div className="landing-footer-col">
               <span className="landing-footer-col-title">Platform</span>
-              {['Features', 'Archives', 'Experiences', 'Artisan Market', 'Conservation'].map(l => (
+              {['Features', 'Artisan Market', 'Conservation'].map(l => (
                 <a key={l} href="#features" className="landing-footer-link">{l}</a>
               ))}
             </div>

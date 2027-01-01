@@ -15,6 +15,10 @@ const {
 } = require('../src/engine/behaviorEvaluator');
 
 function run(name, fn) {
+  if (typeof global.test === 'function') {
+    global.test(name, fn);
+    return;
+  }
   try {
     fn();
     console.log(`PASS  ${name}`);

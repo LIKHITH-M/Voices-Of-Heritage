@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import jsPDF from "jspdf";
 import { useApi } from "../hooks/useApi";
 import { tripAPI, mapsAPI } from "../services/api";
+import { getResearchAuthHeaders } from "../lib/researchApi";
 import { Card, Button, LoadingSpinner, Badge } from "../components/ui";
 import {
   FaRoute,
@@ -110,11 +111,15 @@ const TripDetail = () => {
       const userId = localStorage.getItem("voh_user_id") || trip.userId || "guest";
       if (researchId) {
         const researchApiBase = import.meta.env.VITE_RESEARCH_SERVICE_URL || "http://localhost:5003/api";
-        fetch(`${researchApiBase}/trips/${encodeURIComponent(userId)}/${encodeURIComponent(researchId)}/finalize`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ itinerary: trip.itinerary?.days || [] }),
-        }).catch(() => {});
+        getResearchAuthHeaders({ "Content-Type": "application/json" })
+          .then((headers) =>
+            fetch(`${researchApiBase}/trips/${encodeURIComponent(userId)}/${encodeURIComponent(researchId)}/finalize`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ itinerary: trip.itinerary?.days || [] }),
+            })
+          )
+          .catch(() => {});
       }
       setTrip({ ...trip, isFinalized: true, finalItinerary: trip.itinerary?.days || [], finalizedAt: new Date().toISOString() });
       toast.success("Itinerary finalised! Destinations are not marked visited until you confirm.");
@@ -149,11 +154,15 @@ const TripDetail = () => {
       const researchId = getLinkedResearchId(trip);
       if (researchId) {
         const researchApiBase = import.meta.env.VITE_RESEARCH_SERVICE_URL || "http://localhost:5003/api";
-        fetch(`${researchApiBase}/trips/${encodeURIComponent(userId)}/${encodeURIComponent(researchId)}/visits`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ visits: [visitRecord] }),
-        }).catch(() => {});
+        getResearchAuthHeaders({ "Content-Type": "application/json" })
+          .then((headers) =>
+            fetch(`${researchApiBase}/trips/${encodeURIComponent(userId)}/${encodeURIComponent(researchId)}/visits`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ visits: [visitRecord] }),
+            })
+          )
+          .catch(() => {});
       }
       toast.success(nextStatus === "visited" ? `Confirmed visit to ${placeName}` : `Marked ${placeName} as skipped`);
     } catch {
@@ -393,22 +402,26 @@ const TripDetail = () => {
       // Log modification event to research-service for behaviour-grounded evaluation
       const researchApiBase = import.meta.env.VITE_RESEARCH_SERVICE_URL || "http://localhost:5003/api";
       const userId = localStorage.getItem("voh_user_id") || trip?.userId || "guest";
-      fetch(`${researchApiBase}/experiences`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId,
-          tripId: id,
-          eventType: "itinerary_modification",
-          payload: {
-            action: isReplaced ? "replace_activity" : "edit_activity",
-            originalRecommendation: previousName,
-            selectedChoice: newName,
-            monumentName: newName,
-            destination: trip?.destination?.city || trip?.destination || "",
-          },
-        }),
-      }).catch(() => {});
+      getResearchAuthHeaders({ "Content-Type": "application/json" })
+        .then((headers) =>
+          fetch(`${researchApiBase}/experiences`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              userId,
+              tripId: id,
+              eventType: "itinerary_modification",
+              payload: {
+                action: isReplaced ? "replace_activity" : "edit_activity",
+                originalRecommendation: previousName,
+                selectedChoice: newName,
+                monumentName: newName,
+                destination: trip?.destination?.city || trip?.destination || "",
+              },
+            }),
+          })
+        )
+        .catch(() => {});
 
       toast.success("Activity updated!");
       setEditingActivity(null);

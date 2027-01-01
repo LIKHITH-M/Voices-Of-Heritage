@@ -52,7 +52,9 @@ services:
       - voh-network
 
   ai-planner-service:
-    build: ./backend/ai-planner-service
+    build:
+      context: ./backend
+      dockerfile: ai-planner-service/Dockerfile
     restart: unless-stopped
     env_file: .env
     ports:
@@ -63,7 +65,9 @@ services:
       - voh-network
 
   research-service:
-    build: ./backend/research-service
+    build:
+      context: ./backend
+      dockerfile: research-service/Dockerfile
     restart: unless-stopped
     env_file: .env
     ports:

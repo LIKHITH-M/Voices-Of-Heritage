@@ -17,13 +17,15 @@ const {
   validateUserIdParam,
 } = require('../middleware/validation');
 
+const { requireSelfOrInternal } = require('../middleware/auth');
+
 // ─── Experience recording endpoints ──────────────────────────────────────────
 
 /**
  * POST /api/research/experiences
  * Record any generic travel event (search, bookmark, map_interaction, etc.)
  */
-router.post('/experiences', validateGenericEvent, experienceController.recordEvent);
+router.post('/experiences', requireSelfOrInternal('userId'), validateGenericEvent, experienceController.recordEvent);
 
 /**
  * POST /api/research/feedback
@@ -31,7 +33,7 @@ router.post('/experiences', validateGenericEvent, experienceController.recordEve
  *
  * Body: { userId, tripId?, payload: { siteId, siteName, satisfactionRating, ... } }
  */
-router.post('/feedback', validateSiteFeedback, experienceController.recordSiteFeedback);
+router.post('/feedback', requireSelfOrInternal('userId'), validateSiteFeedback, experienceController.recordSiteFeedback);
 
 /**
  * POST /api/research/reflection
@@ -39,7 +41,7 @@ router.post('/feedback', validateSiteFeedback, experienceController.recordSiteFe
  *
  * Body: { userId, tripId, payload: { overallSatisfaction, dimensionRatings, ... } }
  */
-router.post('/reflection', validateTripReflection, experienceController.recordTripReflection);
+router.post('/reflection', requireSelfOrInternal('userId'), validateTripReflection, experienceController.recordTripReflection);
 
 /**
  * GET /api/research/experiences/:userId
@@ -47,7 +49,7 @@ router.post('/reflection', validateTripReflection, experienceController.recordTr
  *
  * Query: limit (default 50), offset (default 0), eventType (optional)
  */
-router.get('/experiences/:userId', validateUserIdParam, experienceController.getExperiences);
+router.get('/experiences/:userId', requireSelfOrInternal('userId'), validateUserIdParam, experienceController.getExperiences);
 
 module.exports = router;
 

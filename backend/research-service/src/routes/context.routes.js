@@ -8,8 +8,9 @@
 const express = require('express');
 const router = express.Router();
 const contextController = require('../controllers/context.controller');
+const { requireSelfOrInternal } = require('../middleware/auth');
 
-router.get('/:userId', contextController.getContext);
+router.get('/:userId', requireSelfOrInternal('userId'), contextController.getContext);
 
 module.exports = router;
 

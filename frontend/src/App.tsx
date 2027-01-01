@@ -14,11 +14,9 @@ import VerifyEmailPage from '@/pages/VerifyEmailPage';
 import DashboardPage from '@/pages/DashboardPage';
 import ProfilePage from '@/pages/ProfilePage';
 import ExploreSitesPage from '@/pages/ExploreSitesPage';
-import ImmersiveExperiencesPage from '@/pages/ImmersiveExperiencesPage';
 import SmartUtilitiesPage from '@/pages/SmartUtilitiesPage';
 import CrowdManagementPage from '@/pages/CrowdManagementPage';
 import PartnershipsPage from '@/pages/PartnershipsPage';
-import DigitalArchivesPage from '@/pages/DigitalArchivesPage';
 import ActivityTicketingPage from '@/pages/ActivityTicketingPage';
 import TripPlannerPage from '@/pages/TripPlannerPage';
 import SmartStayPage from '@/pages/SmartStayPage';
@@ -89,11 +87,9 @@ export default function App() {
                 <Route element={<ProtectedRoute />}>
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/explore" element={<ExploreSitesPage />} />
-                  <Route path="/immersive" element={<ImmersiveExperiencesPage />} />
                   <Route path="/smart-utilities" element={<SmartUtilitiesPage />} />
                   <Route path="/crowd-safety" element={<CrowdManagementPage />} />
                   <Route path="/partnerships" element={<PartnershipsPage />} />
-                  <Route path="/archives" element={<DigitalArchivesPage />} />
                   <Route path="/experiences" element={<ExperiencesPage />} />
                   <Route path="/bookings" element={<ActivityTicketingPage />} />
                   <Route path="/activity" element={<ActivityTicketingPage />} />

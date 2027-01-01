@@ -2,6 +2,7 @@ import { useState, useEffect, FormEvent, Suspense, lazy } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { apiClient } from '@/lib/api';
+import { getResearchAuthHeaders } from '@/lib/researchApi';
 import { getSavedTrips, type SavedTrip } from '@/pages/TripPlannerPage';
 
 const DEPKGGraph3D = lazy(() => import('@/components/DEPKGGraph3D'));
@@ -47,7 +48,8 @@ export default function ProfilePage() {
     const userId = user?.id || user?.email;
     if (userId) {
       const researchUrl = import.meta.env.VITE_RESEARCH_SERVICE_URL || 'http://localhost:5003/api';
-      fetch(`${researchUrl}/trips/${userId}`)
+      getResearchAuthHeaders()
+        .then(headers => fetch(`${researchUrl}/trips/${userId}`, { headers }))
         .then(r => r.ok ? r.json() : null)
         .then(json => {
           if (json?.success && Array.isArray(json.data) && json.data.length > 0) {

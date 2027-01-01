@@ -9,6 +9,14 @@ const router = express.Router();
 
 const RESEARCH_SERVICE_URL = process.env.RESEARCH_SERVICE_URL || 'http://localhost:5003';
 
+function getInternalServiceHeaders(extraHeaders = {}) {
+  const headers = { ...extraHeaders };
+  if (process.env.INTERNAL_SERVICE_KEY) {
+    headers['X-Internal-Service-Key'] = process.env.INTERNAL_SERVICE_KEY;
+  }
+  return headers;
+}
+
 async function callLLM(prompt) {
   if (process.env.GROQ_API_KEY && !process.env.GROQ_API_KEY.includes('your_')) {
     try {
@@ -211,6 +219,7 @@ const handleGenerateItinerary = async (req, res) => {
         });
 
         const ctxRes = await fetch(`${RESEARCH_SERVICE_URL}/api/research/context/${userId}?${queryParams.toString()}`, {
+          headers: getInternalServiceHeaders(),
           signal: AbortSignal.timeout(1500),
         });
         if (ctxRes.ok) {
@@ -226,7 +235,7 @@ const handleGenerateItinerary = async (req, res) => {
       try {
         const ragRes = await fetch(`${RESEARCH_SERVICE_URL}/api/research/rag/query`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getInternalServiceHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             query: `${destination} ${(interests || []).join(' ')} heritage architecture history`,
             limit: 4,

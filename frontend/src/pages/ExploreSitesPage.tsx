@@ -10,7 +10,6 @@ import {
   CircleMarker,
 } from 'react-leaflet';
 import { Link } from 'react-router-dom';
-import PanoramaViewer from '@/components/PanoramaViewer';
 import ThemeToggle from '@/components/ThemeToggle';
 import VoHLogo from '@/components/VoHLogo';
 import L from 'leaflet';
@@ -154,8 +153,6 @@ export default function ExploreSitesPage() {
   const [showRoute,     setShowRoute]     = useState(true);
   const [mapView,       setMapView]       = useState<'overview'|'detail'>('overview');
   const [showModal,     setShowModal]     = useState(false);
-  const [showPanorama,  setShowPanorama]  = useState(false);
-  const [panoIndex,     setPanoIndex]     = useState(0);
   const [svMode,        setSvMode]        = useState(false);
   const [svLatLng,      setSvLatLng]      = useState<[number, number] | null>(null);
   const [isGenerating,  setIsGenerating]  = useState(false);
@@ -357,7 +354,7 @@ export default function ExploreSitesPage() {
                 </div>
                 <h3 className="es-gen-title">Looking for "{search.trim()}"?</h3>
                 <p className="es-gen-desc">
-                  Generate the interactive site map, walking trail, sub-sites, 360° views &amp; historical information for <strong>{search.trim()}</strong>.
+                  Generate the interactive site map, walking trail, sub-sites &amp; historical information for <strong>{search.trim()}</strong>.
                 </p>
                 <button
                   type="button"
@@ -629,7 +626,7 @@ export default function ExploreSitesPage() {
               </div>
             </div>
 
-            {/* Primary actions: route + open full details modal + 360 view */}
+            {/* Primary actions: route + open full details modal */}
             <div className="es-dh-ctas">
               <button
                 className="es-cta-primary"
@@ -642,51 +639,12 @@ export default function ExploreSitesPage() {
                 📋 View Full Details
               </button>
             </div>
-
-            {/* 360° panorama thumbnails */}
-            <div className="es-dh-pano-section">
-              <div className="es-dh-pano-label">🔭 360° Panorama Views</div>
-              <div className="es-dh-pano-list">
-                {selected.panoramas.map((p, i) => (
-                  <button
-                    key={i}
-                    className="es-dh-pano-btn"
-                    style={{ borderColor: `${selected.color}50` }}
-                    onClick={() => { setPanoIndex(i); setShowPanorama(true); }}
-                  >
-                    <span className="es-dh-pano-icon">🌐</span>
-                    <span className="es-dh-pano-title">{p.title}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
         </div>
       )}
 
       {/* ── Full details modal (centered, 75% height) ───────────────────────── */}
-      {/* ── 360° Panorama Viewer ──────────────────────────────────────────────── */}
-      {showPanorama && selected && (() => {
-        const p = selected.panoramas[panoIndex] ?? selected.panoramas[0];
-        return (
-          <PanoramaViewer
-            lat={p.lat}
-            lng={p.lng}
-            heading={p.heading}
-            pitch={p.pitch}
-            fov={p.fov}
-            siteName={selected.name}
-            subTitle={p.title}
-            imageUrl={(p as any).imageUrl}
-            availablePanos={selected.panoramas}
-            activePanoIndex={panoIndex}
-            onSelectPano={(idx) => setPanoIndex(idx)}
-            onClose={() => setShowPanorama(false)}
-          />
-        );
-      })()}
-
       {showModal && selected && (
         <div className="es-fullmodal-overlay" onClick={() => setShowModal(false)}>
           <div className="es-fullmodal" role="dialog" aria-modal="true" aria-label={`${selected.name} — full details`} onClick={e => e.stopPropagation()}>
@@ -801,24 +759,6 @@ export default function ExploreSitesPage() {
                         </div>
                       ))}
                     </div>
-                  </div>
-                </section>
-
-                <section>
-                  <h3>360° Panorama Views</h3>
-                  <div className="es-pano-grid">
-                    {selected.panoramas.map((p, i) => (
-                      <button
-                        key={i}
-                        className="es-pano-card"
-                        style={{ borderColor: `${selected.color}40`, background: `${selected.color}08` }}
-                        onClick={() => { setShowModal(false); setPanoIndex(i); setShowPanorama(true); }}
-                      >
-                        <div className="es-pano-icon">🌐</div>
-                        <div className="es-pano-name">{p.title}</div>
-                        <div className="es-pano-cta" style={{ color: selected.color }}>Open 360° View →</div>
-                      </button>
-                    ))}
                   </div>
                 </section>
 

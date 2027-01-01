@@ -45,13 +45,30 @@ app.use(cors({
     process.env.VITE_FRONTEND_URL,
   ].filter(Boolean),
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Internal-Service-Key'],
 }));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
+
+// ─── Health check (public) ────────────────────────────────────────────────────
+
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'voh-research-service',
+    version: '1.0.0',
+    phase: 19,                           // All 19 research phases fully completed
+    mongoConnected: mongoose.connection.readyState === 1,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// ─── Authentication (applies to all API routes below) ─────────────────────────
+const { authenticateResearch } = require('./middleware/auth');
+app.use('/api', authenticateResearch);
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
 
@@ -88,19 +105,6 @@ app.use('/api/rag', ragRoutes);
 const evaluationRoutes = require('./routes/evaluation.routes');
 app.use('/api/research/evaluation', evaluationRoutes);
 app.use('/api/evaluation', evaluationRoutes);
-
-// ─── Health check ─────────────────────────────────────────────────────────────
-
-app.get('/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    service: 'voh-research-service',
-    version: '1.0.0',
-    phase: 19,                           // All 19 research phases fully completed
-    mongoConnected: mongoose.connection.readyState === 1,
-    timestamp: new Date().toISOString(),
-  });
-});
 
 // ─── Global error handler ─────────────────────────────────────────────────────
 

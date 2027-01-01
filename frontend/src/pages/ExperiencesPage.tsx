@@ -1005,14 +1005,12 @@ export default function ExperiencesPage() {
                       <label className="exp-label">VoH Experience Source</label>
                       <select className="exp-select" value={domainForm.otherModule} onChange={e => setDomainForm({ ...domainForm, otherModule: e.target.value })}>
                         <option value="place">🏛️ Heritage Site Visit</option>
-                        <option value="archive">📚 Digital Archive / Manuscript</option>
-                        <option value="immersive">🥽 3D / AR / VR / 360° Experience</option>
                         <option value="guide">🧭 Guided Tour Experience</option>
                         <option value="stay">🏨 Smart Stay / Accommodation</option>
                         <option value="route">🚌 Transport / Route Experience</option>
                       </select>
                     </div>
-                    <div><label className="exp-label">Site / Artifact / Property / Guide Name *</label><input required className="exp-input" placeholder="e.g. Vijayanagara Copper Plate, Hampi 360 Tour" value={domainForm.otherTitle} onChange={e => setDomainForm({ ...domainForm, otherTitle: e.target.value })} /></div>
+                    <div><label className="exp-label">Site / Property / Guide Name *</label><input required className="exp-input" placeholder="e.g. Virupaksha Temple, Heritage Homestay" value={domainForm.otherTitle} onChange={e => setDomainForm({ ...domainForm, otherTitle: e.target.value })} /></div>
                     <div><label className="exp-label">Location / Destination</label><input className="exp-input" placeholder="e.g. Hampi, Karnataka" value={domainForm.otherDestination} onChange={e => setDomainForm({ ...domainForm, otherDestination: e.target.value })} /></div>
                     <div><label className="exp-label">Transport Mode / Topic / Language</label><input className="exp-input" placeholder="e.g. Auto-rickshaw / Temple Sculpture / English" value={domainForm.otherNotes} onChange={e => setDomainForm({ ...domainForm, otherNotes: e.target.value })} /></div>
                   </div>

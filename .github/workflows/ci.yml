@@ -26,7 +26,7 @@ jobs:
       - name: Run Lint
         run: npm run lint
       - name: Run Type Check
-        run: npm run type-check || npx tsc --noEmit --skipLibCheck || true
+        run: npm run type-check
 
   # ─────────────────────────────────────────
   # Build Verification — Frontend
@@ -77,7 +77,7 @@ jobs:
           if [ -f src/index.js ]; then node -c src/index.js; fi
       - name: Run Unit Tests (if configured)
         run: |
-          if [ -f package.json ] && npm run | grep -q "test"; then npm test || true; fi
+          if [ -f package.json ] && npm run | grep -q "test"; then npm test; fi
 
   # ─────────────────────────────────────────
   # CI Summary / Status Completion

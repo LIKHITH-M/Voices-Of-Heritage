@@ -64,8 +64,8 @@ export default function ArtisanMarketplacePage() {
             </div>
             <div className="tmpl-card">
               <h3>Explore Now</h3>
-              <p>While you wait, explore our fully functional Immersive Experiences and Smart Utilities.</p>
-              <Link to="/immersive" style={{ display: 'inline-block', marginTop: '1rem', padding: '0.6rem 1.2rem', background: 'rgba(245,158,11,0.1)', color: C.amber, textDecoration: 'none', borderRadius: '8px', fontWeight: 700 }}>Go to Immersive</Link>
+              <p>While you wait, explore our Smart Utilities and AI Trip Planner.</p>
+              <Link to="/smart-utilities" style={{ display: 'inline-block', marginTop: '1rem', padding: '0.6rem 1.2rem', background: 'rgba(245,158,11,0.1)', color: C.amber, textDecoration: 'none', borderRadius: '8px', fontWeight: 700 }}>Go to Smart Utilities</Link>
             </div>
           </div>
         </main>

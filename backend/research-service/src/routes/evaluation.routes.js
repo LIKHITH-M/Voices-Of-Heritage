@@ -10,10 +10,11 @@
 const express = require('express');
 const router = express.Router();
 const evaluationController = require('../controllers/evaluation.controller');
+const { requireSelfOrInternal } = require('../middleware/auth');
 
-router.post('/log', evaluationController.logRun);
+router.post('/log', requireSelfOrInternal('userId'), evaluationController.logRun);
 router.get('/metrics', evaluationController.getMetrics);
-router.get('/metrics/:userId', evaluationController.getMetrics);
+router.get('/metrics/:userId', requireSelfOrInternal('userId'), evaluationController.getMetrics);
 
 module.exports = router;
 

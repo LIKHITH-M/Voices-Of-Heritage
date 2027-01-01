@@ -9,9 +9,7 @@ import VoHLogo from '@/components/VoHLogo';
 // ─── Data ───────────────────────────────────────────────────────────────────
 
 const MODULES = [
-  { emoji: '🌐', title: 'Immersive Experiences', desc: 'VR/AR tours & 360° storytelling',    href: '/immersive',       phase: 3  },
   { emoji: '🧠', title: 'Smart Utilities',        desc: 'AI chatbot, weather & offline nav',  href: '/smart-utilities', phase: 4  },
-  { emoji: '📚', title: 'Digital Archives',       desc: 'Manuscripts, murals & artifacts',    href: '/archives',        phase: 7  },
   { emoji: '🤝', title: 'Partnerships',           desc: 'UNESCO, tourism boards & transport', href: '/partnerships',    phase: 8  },
   { emoji: '🏠', title: 'Smart Stay',             desc: 'Homestays & eco-camp booking',       href: '/stay',            phase: 9  },
   { emoji: '🌿', title: 'Conservation',           desc: 'Adopt, volunteer & report damage',   href: '/conservation',    phase: 10 },
@@ -26,15 +24,12 @@ const NAV_ITEMS = [
   { id: 'overview',     icon: '🏠', label: 'Overview'           },
   { id: 'explore',      icon: '🗺️', label: 'Explore Sites'     },
   { id: 'ai-planner',   icon: '✈️', label: 'Trip Planner (AI)' },
-  { id: 'archives',     icon: '📚', label: 'Archives'          },
   { id: 'experiences',  icon: '🎭', label: 'Experiences'       },
   { id: 'saved',        icon: '🔖', label: 'Saved'             },
   { id: 'bookings',     icon: '🎟️', label: 'Activity/Ticketing'},
 ];
 
 const ANNOUNCEMENTS = [
-  { id: 1, tag: '🎉 New',    title: 'Phase 3 launches April 2026',      body: 'Immersive VR/AR tours of 12 UNESCO-listed temples go live next month.' },
-  { id: 2, tag: '📣 Update', title: 'Digital Archives beta is open',    body: 'Upload and explore rare manuscripts from the Vijayanagara empire.' },
   { id: 3, tag: '🌿 Impact', title: '500 sites now conservation-mapped', body: 'Join 3,400 volunteers protecting endangered heritage landmarks.' },
 ];
 
@@ -564,7 +559,6 @@ export default function DashboardPage() {
               onClick={() => {
                 if (item.id === 'explore') { navigate('/explore'); return; }
                 if (item.id === 'ai-planner') { navigate('/trip-planner'); return; }
-                if (item.id === 'archives') { navigate('/archives'); return; }
                 if (item.id === 'experiences') { navigate('/experiences'); return; }
                 if (item.id === 'bookings') { navigate('/bookings'); return; }
                 setActiveNav(item.id);

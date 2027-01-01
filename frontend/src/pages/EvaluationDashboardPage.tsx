@@ -16,6 +16,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import VoHLogo from '@/components/VoHLogo';
 import { useAuth } from '@/context/AuthContext';
+import { getResearchAuthHeaders } from '@/lib/researchApi';
 
 const RESEARCH_API = import.meta.env.VITE_RESEARCH_SERVICE_URL || 'http://localhost:5003/api';
 
@@ -327,7 +328,8 @@ export const EvaluationDashboardPage: React.FC = () => {
         scope === 'user' && uid
           ? `${RESEARCH_API}/research/evaluation/metrics/${encodeURIComponent(uid)}`
           : `${RESEARCH_API}/research/evaluation/metrics`;
-      const res = await fetch(url);
+      const headers = await getResearchAuthHeaders();
+      const res = await fetch(url, { headers });
       if (!res.ok) throw new Error(`Research service responded with ${res.status}`);
       const json = await res.json();
       if (!json.success || !json.data) throw new Error(json.error || 'Invalid evaluation payload');

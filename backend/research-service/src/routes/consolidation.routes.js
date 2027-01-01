@@ -11,6 +11,7 @@ const { runConsolidation } = require('../engine/consolidationEngine');
 const PreferenceSnapshot = require('../models/preference.model');
 const { handleValidationErrors } = require('../middleware/validation');
 const { body, query, param } = require('express-validator');
+const { requireSelfOrInternal } = require('../middleware/auth');
 
 /**
  * POST /api/research/consolidate
@@ -18,6 +19,7 @@ const { body, query, param } = require('express-validator');
  * Body: { userId }
  */
 router.post('/consolidate',
+  requireSelfOrInternal('userId'),
   body('userId').notEmpty().withMessage('userId is required'),
   handleValidationErrors,
   async (req, res, next) => {
@@ -36,6 +38,7 @@ router.post('/consolidate',
  * Query: status (like|avoid|weak|retired), dimension, limit
  */
 router.get('/preferences/:userId',
+  requireSelfOrInternal('userId'),
   param('userId').notEmpty(),
   handleValidationErrors,
   async (req, res, next) => {

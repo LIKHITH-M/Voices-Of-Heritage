@@ -7,6 +7,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { getResearchAuthHeaders } from '@/lib/researchApi';
 import { useAuth } from '@/context/AuthContext';
 
 const RESEARCH_API = import.meta.env.VITE_RESEARCH_SERVICE_URL || 'http://localhost:5003/api';
@@ -42,15 +43,16 @@ export const PreferencesDashboard: React.FC = () => {
   async function loadPTKGData() {
     setIsLoading(true);
     try {
+      const headers = await getResearchAuthHeaders();
       // 1. Fetch summary
-      const sumRes = await fetch(`${RESEARCH_API}/research/ptkg/${userId}`);
+      const sumRes = await fetch(`${RESEARCH_API}/research/ptkg/${userId}`, { headers });
       if (sumRes.ok) {
         const sumJson = await sumRes.json();
         if (sumJson.success && sumJson.data) setSummary(sumJson.data);
       }
 
       // 2. Fetch all preferences
-      const prefRes = await fetch(`${RESEARCH_API}/research/preferences/${userId}`);
+      const prefRes = await fetch(`${RESEARCH_API}/research/preferences/${userId}`, { headers });
       if (prefRes.ok) {
         const prefJson = await prefRes.json();
         if (prefJson.success && Array.isArray(prefJson.data)) {
@@ -71,7 +73,8 @@ export const PreferencesDashboard: React.FC = () => {
   async function handleRebuild() {
     setIsRebuilding(true);
     try {
-      const res = await fetch(`${RESEARCH_API}/research/ptkg/${userId}/build`, { method: 'POST' });
+      const headers = await getResearchAuthHeaders();
+      const res = await fetch(`${RESEARCH_API}/research/ptkg/${userId}/build`, { method: 'POST', headers });
       if (res.ok) {
         await loadPTKGData();
       }

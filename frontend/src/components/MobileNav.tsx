@@ -10,8 +10,6 @@ const NAV_ITEMS = [
 ];
 
 const MENU_ITEMS = [
-  { id: 'archives',     icon: '📚', label: 'Archives',       href: '/archives' },
-  { id: 'experiences',  icon: '🎭', label: 'Experiences',  href: '/immersive' },
   { id: 'utilities',    icon: '🧠', label: 'Utilities',        href: '/smart-utilities' },
   { id: 'bookings',     icon: '🎟️', label: 'Activity & Ticketing',   href: '/activity' },
   { id: 'stay',         icon: '🏠', label: 'Smart Stay',             href: '/stay' },
